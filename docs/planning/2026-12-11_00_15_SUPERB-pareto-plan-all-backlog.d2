@@ -1,0 +1,43 @@
+direction: right
+goal: "Superb call-insights backlog burned down — 2026-12-11" {shape: circle; style.fill: "#e6b422"; style.font-color: "#111"}
+p0: "P00 build truth (devShell + hashes)" {style.stroke-width: 4}
+p1: "P01 security gate GO-2026-6859"
+p2: "P02 backlog truth + receipts"
+p3: "P03 owner decision sheet"
+goal -> p0 -> p1 -> p2 -> p3
+p3 -> t4: "rest"
+t4: {
+  p20: "P20 Telnyx 2027-01"
+  p21: "P21 advisory hygiene"
+  p22: "P22 catalog push"
+}
+p3 -> t3: "20%"
+t3: {
+  p15: "P15 deploy wave"
+  p16: "P16 decision tails"
+  p17: "P17 fold-ins"
+  p18: "P18 watch lane"
+  p19: "P19 ScanPage"
+}
+p3 -> t2: "4%"
+t2: {
+  p10: "P10 docs truth"
+  p11: "P11 deploy drafts"
+  p12: "P12 upstream pipeline"
+  p13: "P13 API/const polish"
+  p14: "P14 apply answers"
+}
+p3 -> t1: "1%"
+t1: {
+  p4: "P04 identity backup insurance"
+  p5: "P05 CLI errors"
+  p6: "P06 stamp churn"
+  p7: "P07 FM#11 + deepening"
+  p8: "P08 PC-2 union"
+  p9: "P09 gates + artifacts"
+}
+t1 -> done: "verified green tree"
+t2 -> done
+t3 -> done
+t4 -> done
+done: "Gate receipt (SOLO buildflow + verify-all)" {shape: hexagon}

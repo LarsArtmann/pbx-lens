@@ -1,0 +1,1150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>pbx-lens — Pareto plan: every open row, 116 tasks ranked (2026-12-11)</title>
+    <style>
+      /* =========================================================================
+         BAUHAUS DARK — Dashboard template
+         Design language: form follows function. Primary colors on graphite.
+         Zero external dependencies: system fonts, no CDN, no build step.
+         Token architecture: see references/bauhaus-tokens.md
+         ========================================================================= */
+
+      :root {
+        /* --- Primitive palette (Bauhaus Dark) --- */
+        --color-graphite: #0e0e10;
+        --color-graphite-2: #18181d;
+        --color-graphite-3: #16161a;
+        --color-bone: #f4f4f0;
+        --color-red: #ff6b6b;
+        --color-blue: #6eb5ff;
+        --color-yellow: #f4d35e;
+        --color-amber: #ffb347;
+        --color-hairline: rgba(244, 244, 240, 0.12);
+        --color-hairline-strong: rgba(244, 244, 240, 0.25);
+
+        /* --- Semantic layer (shared vocabulary with editorial template) --- */
+        --surface: var(--color-graphite);
+        --surface-raised: var(--color-graphite-2);
+        --surface-sunken: var(--color-graphite-3);
+        --text: var(--color-bone);
+        --text-muted: rgba(244, 244, 240, 0.72);
+        --text-faint: rgba(244, 244, 240, 0.45);
+        --border: var(--color-hairline);
+        --border-strong: var(--color-hairline-strong);
+        --accent: var(--color-amber);
+        --problem: var(--color-red);
+        --solution: var(--color-blue);
+        --warning: var(--color-yellow);
+
+        /* --- Backward-compatible aliases (do not break consumer skills) --- */
+        --bg: var(--surface);
+        --bg-elevated: var(--surface-raised);
+        --bg-sunken: var(--surface-sunken);
+        --bg-card: var(--surface-raised);
+        --bg-code: var(--surface-sunken);
+        --ink: var(--text);
+        --ink-secondary: var(--text-muted);
+        --ink-muted: var(--text-faint);
+        --rose: var(--problem);
+        --rose-glow: color-mix(in srgb, var(--problem) 15%, transparent);
+        --emerald: var(--solution);
+        --emerald-glow: color-mix(in srgb, var(--solution) 15%, transparent);
+        --amber-glow: color-mix(in srgb, var(--warning) 15%, transparent);
+        --coral: var(--problem);
+        --coral-light: color-mix(in srgb, var(--problem) 15%, transparent);
+        --teal: var(--solution);
+        --teal-light: color-mix(in srgb, var(--solution) 15%, transparent);
+        --amber-light: color-mix(in srgb, var(--warning) 20%, transparent);
+
+        /* --- Shape --- */
+        --radius: 0px; /* Bauhaus default: sharp corners */
+        --radius-sm: 0px;
+
+        /* --- Type stacks (system only — zero external fonts) --- */
+        --font-heading:
+          ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --font-body:
+          ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --font-mono:
+          ui-monospace, "Cascadia Code", "Source Code Pro", "JetBrains Mono",
+          Menlo, Consolas, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+      /* Sticky-header offset for anchor jumps */
+      section[id],
+      [id] {
+        scroll-margin-top: 60px;
+      }
+
+      body {
+        background: var(--surface);
+        color: var(--text);
+        font-family: var(--font-body);
+        font-size: 15px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      /* --- Accessibility: keyboard focus --- */
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      a:focus-visible {
+        outline-offset: -1px;
+      }
+
+      /* --- Full-bleed top bar --- */
+      .top-bar {
+        background: var(--text);
+        color: var(--surface);
+        padding: 0.6rem 2rem;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      /* --- Layout: optional sticky sidebar TOC --- */
+      .layout {
+        display: flex;
+        gap: 2.5rem;
+        padding: 2rem;
+      }
+      .sidebar {
+        width: 220px;
+        flex-shrink: 0;
+        position: sticky;
+        top: 1rem;
+        align-self: flex-start;
+        height: calc(100vh - 2rem);
+        overflow-y: auto;
+        display: none;
+      }
+      .sidebar nav {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+      .sidebar .label {
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--accent);
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 2px solid var(--border-strong);
+      }
+      .sidebar a {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        padding: 0.45rem 0.75rem;
+        border-left: 2px solid transparent;
+        transition: all 0.15s ease;
+        line-height: 1.4;
+        font-weight: 500;
+      }
+      .sidebar a:hover,
+      .sidebar a.active {
+        color: var(--accent);
+        border-left-color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 8%, transparent);
+      }
+      .main {
+        flex: 1;
+        min-width: 0;
+      }
+
+      /* --- Headings --- */
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: var(--font-heading);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+      h1 {
+        font-size: clamp(1.8rem, 4vw, 2.6rem);
+        line-height: 1.1;
+        margin: 0 0 0.6rem;
+      }
+      h2 {
+        font-size: 1.4rem;
+        margin: 2.5rem 0 1rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 2px solid var(--border-strong);
+        display: flex;
+        align-items: baseline;
+        gap: 0.6rem;
+      }
+      h2 .num {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--accent);
+        font-weight: 700;
+        letter-spacing: 0.06em;
+      }
+      h3 {
+        font-size: 1.1rem;
+        margin: 0 0 0.4rem;
+        font-weight: 700;
+      }
+      h4 {
+        font-size: 0.98rem;
+        margin: 0 0 0.3rem;
+        font-weight: 700;
+      }
+      p {
+        margin: 0 0 1rem;
+      }
+
+      /* --- Hero --- */
+      .hero {
+        padding: 1.5rem 0 1.5rem;
+        margin-bottom: 1.5rem;
+        border-bottom: 2px solid var(--border-strong);
+      }
+      .hero-badge {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--surface);
+        background: var(--accent);
+        padding: 0.3rem 0.7rem;
+        margin-bottom: 0.9rem;
+      }
+      .hero-subtitle {
+        font-size: 1.05rem;
+        color: var(--text-muted);
+        max-width: 70ch;
+        margin: 0;
+      }
+
+      /* Bauhaus signature: geometric shape cluster (optional) */
+      .hero-shapes {
+        position: relative;
+        height: 80px;
+        margin-bottom: 1rem;
+      }
+      .hero-shapes .circle {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 56px;
+        height: 56px;
+        background: var(--problem);
+        border-radius: 50%;
+      }
+      .hero-shapes .square {
+        position: absolute;
+        top: 24px;
+        left: 72px;
+        width: 48px;
+        height: 48px;
+        background: var(--solution);
+      }
+      .hero-shapes .tri {
+        position: absolute;
+        top: 8px;
+        left: 140px;
+        width: 0;
+        height: 0;
+        border-left: 28px solid transparent;
+        border-right: 28px solid transparent;
+        border-bottom: 48px solid var(--warning);
+      }
+
+      /* --- General cards --- */
+      .card {
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
+        padding: 1.1rem 1.3rem;
+        margin-bottom: 1rem;
+        border-left: 4px solid var(--border-strong);
+      }
+      .card-problem {
+        border-left-color: var(--problem);
+        background: color-mix(
+          in srgb,
+          var(--problem) 8%,
+          var(--surface-raised)
+        );
+      }
+      .card-solution {
+        border-left-color: var(--solution);
+        background: color-mix(
+          in srgb,
+          var(--solution) 8%,
+          var(--surface-raised)
+        );
+      }
+      .card-warning {
+        border-left-color: var(--warning);
+        background: color-mix(
+          in srgb,
+          var(--warning) 8%,
+          var(--surface-raised)
+        );
+      }
+
+      /* --- Issue cards --- */
+      .issue {
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
+        padding: 1.1rem 1.3rem;
+        margin-bottom: 1rem;
+        border-left: 4px solid var(--border-strong);
+      }
+      .issue-critical {
+        border-left-color: var(--problem);
+        background: color-mix(
+          in srgb,
+          var(--problem) 8%,
+          var(--surface-raised)
+        );
+      }
+      .issue-important {
+        border-left-color: var(--warning);
+        background: color-mix(
+          in srgb,
+          var(--warning) 8%,
+          var(--surface-raised)
+        );
+      }
+      .issue-nice {
+        border-left-color: var(--solution);
+        background: color-mix(
+          in srgb,
+          var(--solution) 8%,
+          var(--surface-raised)
+        );
+      }
+      .issue h3 {
+        margin-bottom: 0.3rem;
+      }
+      .issue .where {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--text-faint);
+        margin: 0.2rem 0 0.6rem;
+      }
+      .issue p:last-child {
+        margin-bottom: 0;
+      }
+
+      /* --- Severity badges (used inside issue cards) --- */
+      .severity {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 0.2rem 0.55rem;
+        margin-bottom: 0.6rem;
+        color: var(--surface);
+      }
+      .severity-critical {
+        background: var(--problem);
+      }
+      .severity-important {
+        background: var(--warning);
+      }
+      .severity-nice {
+        background: var(--solution);
+      }
+
+      /* --- Inline badges (used in tables) --- */
+      .badge {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 0.18rem 0.5rem;
+        border: 1px solid var(--border-strong);
+        color: var(--text-muted);
+      }
+      .badge-critical {
+        color: var(--problem);
+        border-color: var(--problem);
+      }
+      .badge-high {
+        color: var(--warning);
+        border-color: var(--warning);
+      }
+      .badge-medium {
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+      .badge-low {
+        color: var(--text-muted);
+      }
+      .badge-fixed {
+        color: var(--solution);
+        border-color: var(--solution);
+      }
+
+      /* --- Callouts (used inside issues or standalone) --- */
+      .callout {
+        margin: 0.8rem 0 0;
+        padding: 0.7rem 0.9rem;
+        border-left: 3px solid var(--border-strong);
+        background: color-mix(in srgb, var(--text) 5%, transparent);
+        font-size: 0.9rem;
+      }
+      .callout strong {
+        display: inline-block;
+        margin-right: 0.4rem;
+      }
+      .callout-solution {
+        border-left-color: var(--solution);
+        background: color-mix(in srgb, var(--solution) 10%, transparent);
+      }
+      .callout-warning {
+        border-left-color: var(--warning);
+        background: color-mix(in srgb, var(--warning) 10%, transparent);
+      }
+
+      /* --- Stat cards / scorecards (aliased vocabulary) --- */
+      .stat-grid,
+      .scorecard {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 0.75rem;
+        margin: 1rem 0 1.5rem;
+      }
+      .stat-card,
+      .score-card {
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
+        padding: 1.1rem 1rem;
+        position: relative;
+      }
+      .stat-card::before,
+      .score-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--border-strong);
+      }
+      .stat-bad,
+      .score-bad {
+        /* default top bar already set */
+      }
+      .stat-bad::before,
+      .score-bad::before {
+        background: var(--problem);
+      }
+      .stat-good::before,
+      .score-good::before {
+        background: var(--solution);
+      }
+      .stat-warn::before,
+      .score-warn::before {
+        background: var(--warning);
+      }
+      .stat-value,
+      .score {
+        font-family: var(--font-heading);
+        font-size: 2rem;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.03em;
+        color: var(--text);
+      }
+      .stat-bad .stat-value,
+      .score-bad .score {
+        color: var(--problem);
+      }
+      .stat-good .stat-value,
+      .score-good .score {
+        color: var(--solution);
+      }
+      .stat-warn .stat-value,
+      .score-warn .score {
+        color: var(--warning);
+      }
+      .stat-label,
+      .score-card .label {
+        font-family: var(--font-mono);
+        font-size: 0.65rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--text-faint);
+        margin-top: 0.5rem;
+      }
+
+      /* --- Strengths list --- */
+      .strengths {
+        display: grid;
+        gap: 0.5rem;
+        margin: 1rem 0 1.5rem;
+      }
+      .strength {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0.8rem;
+        padding: 0.7rem 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .strength .check {
+        font-family: var(--font-mono);
+        font-weight: 700;
+        color: var(--solution);
+        font-size: 1.1rem;
+        line-height: 1.4;
+      }
+      .strength .text strong {
+        display: block;
+        margin-bottom: 0.15rem;
+      }
+      .strength .text span {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+      }
+
+      /* --- Tables --- */
+      .table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0 1.5rem;
+        font-size: 0.9rem;
+      }
+      th {
+        text-align: left;
+        padding: 0.6rem 0.9rem;
+        background: var(--surface-raised);
+        color: var(--text-faint);
+        font-family: var(--font-mono);
+        font-size: 0.66rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        border-bottom: 1px solid var(--border-strong);
+      }
+      td {
+        padding: 0.6rem 0.9rem;
+        border-bottom: 1px solid var(--border);
+      }
+      tr:hover td {
+        background: var(--surface-raised);
+      }
+
+      /* --- Before/After comparison --- */
+      .compare-header {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+        margin: 1rem 0 0.5rem;
+      }
+      .compare-before,
+      .compare-after {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        padding: 0.4rem 0.7rem;
+        color: var(--surface);
+      }
+      .compare-before {
+        background: var(--problem);
+      }
+      .compare-after {
+        background: var(--solution);
+      }
+      .compare-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+      }
+      .compare-row pre {
+        margin: 0;
+      }
+
+      /* --- Code blocks + syntax highlighting --- */
+      pre {
+        background: var(--surface-sunken);
+        border: 1px solid var(--border);
+        padding: 1rem 1.2rem;
+        margin: 1rem 0;
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        line-height: 1.65;
+        overflow-x: auto;
+      }
+      code {
+        font-family: var(--font-mono);
+      }
+      p code,
+      li code,
+      td code {
+        font-size: 0.88em;
+        background: var(--surface-sunken);
+        padding: 0.1rem 0.35rem;
+      }
+      .tok-keyword {
+        color: var(--accent);
+      } /* func, type, struct, if, return */
+      .tok-type {
+        color: var(--warning);
+      } /* int, string, bool, error */
+      .tok-string {
+        color: var(--solution);
+      } /* "quoted strings" */
+      .tok-comment {
+        color: var(--text-faint);
+        font-style: italic;
+      }
+      .tok-func {
+        color: #74a9ff;
+      } /* function names */
+      .tok-number {
+        color: var(--accent);
+      } /* 42, 3.14 */
+      .tok-generic {
+        color: var(--problem);
+      } /* T, ID in generics */
+      .tok-builtin {
+        color: #4dd9ff;
+      } /* make, len, append */
+      .tok-punct {
+        color: var(--text-muted);
+      } /* { } ( ) ; = : */
+      .tok-attr {
+        color: var(--accent);
+      } /* Nix attribute names */
+
+      /* --- Dependency tree / ASCII diagrams --- */
+      .dep-tree {
+        background: var(--surface-sunken);
+        border: 1px solid var(--border);
+        padding: 1rem 1.2rem;
+        margin: 1rem 0;
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        line-height: 1.7;
+        white-space: pre;
+        overflow-x: auto;
+      }
+      .dep-tree .root {
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .dep-tree .ok {
+        color: var(--solution);
+      }
+      .dep-tree .unwanted {
+        color: var(--problem);
+      }
+
+      /* --- Inline node-and-arrow diagrams --- */
+      .diagram {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 1rem;
+        margin: 1rem 0;
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
+      }
+      .node {
+        display: inline-block;
+        padding: 0.35rem 0.7rem;
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        font-weight: 600;
+        background: var(--surface-sunken);
+        border: 1px solid var(--border-strong);
+      }
+      .node-core {
+        background: var(--accent);
+        color: var(--surface);
+        border-color: var(--accent);
+      }
+      .node-problem {
+        background: var(--problem);
+        color: var(--surface);
+        border-color: var(--problem);
+      }
+      .node-good {
+        background: var(--solution);
+        color: var(--surface);
+        border-color: var(--solution);
+      }
+      .arrow {
+        color: var(--text-faint);
+        font-family: var(--font-mono);
+      }
+
+      /* --- Grids (responsive) --- */
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+        margin: 1rem 0;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin: 1rem 0;
+      }
+
+      /* --- Inline TOC (alternative to sidebar) --- */
+      .toc {
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--accent);
+        padding: 1rem 1.3rem;
+        margin: 1rem 0 1.5rem;
+      }
+      .toc h3 {
+        margin-bottom: 0.5rem;
+      }
+      .toc ul {
+        list-style: none;
+        padding: 0;
+      }
+      .toc li {
+        margin: 0.25rem 0;
+      }
+      .toc a {
+        color: var(--text-muted);
+        text-decoration: none;
+        font-size: 0.9rem;
+      }
+      .toc a:hover {
+        color: var(--accent);
+      }
+
+      /* --- Migration / numbered steps --- */
+      .migration-step {
+        display: grid;
+        grid-template-columns: 48px 1fr;
+        gap: 1rem;
+        margin: 1rem 0;
+        padding: 1rem;
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--accent);
+      }
+      .migration-num {
+        font-family: var(--font-mono);
+        font-weight: 800;
+        font-size: 1.5rem;
+        color: var(--accent);
+        line-height: 1;
+      }
+      .migration-content h4 {
+        margin-bottom: 0.2rem;
+      }
+      .migration-content p {
+        margin-bottom: 0;
+        color: var(--text-muted);
+        font-size: 0.92rem;
+      }
+
+      /* --- Footer --- */
+      .footer {
+        margin-top: 2rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border);
+        font-size: 0.8rem;
+        color: var(--text-faint);
+        font-family: var(--font-mono);
+      }
+
+      /* --- Responsive --- */
+      @media (min-width: 1024px) {
+        .sidebar {
+          display: block;
+        }
+      }
+      @media (max-width: 768px) {
+        .layout {
+          flex-direction: column;
+          padding: 1rem;
+        }
+        .top-bar {
+          padding: 0.6rem 1rem;
+          flex-wrap: wrap;
+          gap: 0.3rem;
+        }
+        .grid-2,
+        .grid-3 {
+          grid-template-columns: 1fr;
+        }
+        .compare-header,
+        .compare-row {
+          grid-template-columns: 1fr;
+        }
+        .stat-grid,
+        .scorecard {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .migration-step {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Full-bleed top bar (optional — remove for quieter reports) -->
+    <div class="top-bar">
+      <span>PARETO PLAN · EVERY OPEN ROW</span>
+      <span>2026-12-11 00:15 CET</span>
+      <span>pbx-lens · crush session</span>
+    </div>
+
+    <div class="layout">
+      <aside class="sidebar" data-nav>
+        <nav>
+          <div class="label">Contents</div>
+          <a href="#summary">00 Summary</a>
+          <a href="#pareto">01 Pareto tiers</a>
+          <a href="#parents">02 Parent plan</a>
+          <a href="#fine">03 Fine plan (≤12 min)</a>
+          <a href="#graph">04 Execution graph</a>
+          <a href="#errata">05 Errata (verified)</a>
+          <a href="#decisions">06 Owner calls</a>
+          <a href="#coverage">07 Coverage matrix</a>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <div class="hero">
+          <div class="hero-badge">Pareto Plan</div>
+          <h1>All 116 fine tasks, every open row, ranked</h1>
+          <p class="hero-subtitle">
+            The whole live backlog of pbx-lens — 70 open TODO rows plus six
+            deltas this pass found — broken into 116 tasks that each fit
+            in twelve minutes, ordered by the impact they buy per minute.
+            Verified against HEAD at 2026-12-11 00:15 CET.
+          </p>
+        </div>
+
+        <h2 id="summary"><span class="num">00</span>Summary</h2>
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-value">23</div>
+            <div class="stat-label">Work packages</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">116</div>
+            <div class="stat-label">Fine tasks (≤12 min)</div>
+          </div>
+          <div class="stat-card stat-bad">
+            <div class="stat-value">1</div>
+            <div class="stat-label">Tree-breaking defect found</div>
+          </div>
+          <div class="stat-card stat-warn">
+            <div class="stat-value">15</div>
+            <div class="stat-label">Owner calls blocking rows</div>
+          </div>
+          <div class="stat-card stat-good">
+            <div class="stat-value">21.5h</div>
+            <div class="stat-label">Total effort</div>
+          </div>
+          <div class="stat-card stat-good">
+            <div class="stat-value">9</div>
+            <div class="stat-label">Verified errata</div>
+          </div>
+        </div>
+
+        <div class="callout callout-warning">
+          <strong>The single most important finding</strong>
+          HEAD could not build. The daemon's hash sweep wrote the root package's
+          vendor hash into cqrs-lint's slot and blanked the cqrs-lint source hash,
+          so <code>nix develop</code> died at the fixed-output derivation. Both are
+          restored this session from the surfaced <code>got:</code> values;
+          <code>nix develop -c echo ok</code> prints <code>devshell-ok</code> and the
+          root <code>nix build</code> is green (vendorHash.nix itself was correct).
+          P00 exists because a plan verified against a broken tree is fiction.
+        </div>
+
+        <div class="callout callout-solution">
+          <strong>The second: a HIGH blocked row unblocked itself</strong>
+          GO-2026-6859 held red "until nixpkgs go_1_27 ≥ 1.27.4". The locked
+          nixpkgs (f13cc22) now ships exactly 1.27.4. The security gate is a
+          ten-minute close-out, not a wait.
+        </div>
+
+        <h2 id="pareto"><span class="num">01</span>The Pareto tiers</h2>
+        <p>
+          The tiers are impact-ordered, not task-count quotas: the 1% tier is the
+          work that makes every later minute worth more. Counts per tier:
+          18 / 34 /
+          56 / 8 tasks.
+        </p>
+
+        <div class="card card-solution">
+          <h4>The 1% that delivers 51%</h4>
+          <p>
+            <strong>P00 build truth</strong> (F01-F04) — the tree must build before
+            anything is provable. <strong>P01 security gate</strong> (F05-F08) — a
+            red govulncheck is a live posture fact. <strong>P02 backlog truth</strong>
+            (F09-F14) — four rows are stale and one path is wrong; every later
+            session pays for that. <strong>P03 the decision sheet</strong> (F15-F18)
+            — fifteen owner calls gate roughly a third of the backlog; one sheet
+            with defaults converts them from "waiting" to "decided".
+          </p>
+        </div>
+
+        <div class="card card-solution">
+          <h4>The 4% that delivers 64%</h4>
+          <p>
+            <strong>P04 identity backup insurance</strong> (F19-F21) — the identity
+            DB is the one non-disposable file; if the draft unit does not stage it,
+            a restore is a lockout. <strong>P05 CLI errors</strong> (F22-F26) —
+            every operator-facing failure should say what, why, fix.
+            <strong>P06 stamp churn</strong> (F27-F30) — client-side stamps convert
+            poll churn into real 304s. <strong>P07 FM#11 + deepening</strong>
+            (F31-F38) — the half-finished assessment and three narrowing moves.
+            <strong>P08 PC-2</strong> (F39-F43) — make "retired accepts no
+            appends" structural. <strong>P09 gates &amp; artifacts</strong>
+            (F44-F52) — benches, coverage, screenshots and the two guards that keep
+            the numbers honest.
+          </p>
+        </div>
+
+        <div class="card">
+          <h4>The 20% that delivers 80%</h4>
+          <p>
+            <strong>P10 docs truth</strong>, <strong>P11 deploy drafts</strong>,
+            <strong>P12 upstream pipeline</strong>, <strong>P13 API/const polish</strong>,
+            <strong>P14 applying the answers</strong>, <strong>P15 the deploy wave</strong>,
+            <strong>P16 the decision tails</strong>, <strong>P17 fold-ins</strong>,
+            <strong>P18 the watch lane</strong>, <strong>P19 the spike</strong>.
+            These are real but sequenced behind the truth work: most of them are
+            cheaper once the errata and the decisions land.
+          </p>
+        </div>
+
+        <div class="card">
+          <h4>The rest</h4>
+          <p>
+            <strong>P20 Telnyx 2027-01</strong> (a contract window, not drift),
+            <strong>P21 advisory hygiene</strong>, <strong>P22 catalog push</strong>
+            (needs the owner's push path). Nothing here is urgent; each has a
+            trigger named in its gate column.
+          </p>
+        </div>
+
+        <h2 id="parents"><span class="num">02</span>Comprehensive plan — 23 work packages</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th>Work package</th><th>Impact</th><th>Effort</th><th>Customer value</th><th>Tier</th><th>Gate</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>P00</code></td><td>Build truth: devShell + the three flake hashes</td><td>5</td><td>S</td><td>1</td><td>1%</td><td>— (landed this session)</td></tr><tr><td><code>P01</code></td><td>Security gate: GO-2026-6859 close-out</td><td>5</td><td>S</td><td>3</td><td>1%</td><td>gate condition MET (nixpkgs f13cc22 → go 1.27.4)</td></tr><tr><td><code>P02</code></td><td>Backlog truth: errata, receipts, delta rows</td><td>4</td><td>S</td><td>1</td><td>1%</td><td>—</td></tr><tr><td><code>P03</code></td><td>One owner decision sheet for all 15 calls</td><td>5</td><td>S</td><td>3</td><td>1%</td><td>owner</td></tr><tr><td><code>P04</code></td><td>Identity backup insurance (identity.db is NOT disposable)</td><td>5</td><td>S</td><td>4</td><td>4%</td><td>—</td></tr><tr><td><code>P05</code></td><td>CLI What/Why/Fix campaign</td><td>4</td><td>M</td><td>4</td><td>4%</td><td>—</td></tr><tr><td><code>P06</code></td><td>Stamp-churn doctrine (earn real 304s)</td><td>4</td><td>S</td><td>4</td><td>4%</td><td>owner default</td></tr><tr><td><code>P07</code></td><td>FM#11 structural re-assessment + deepening #2/#3/#4</td><td>4</td><td>L</td><td>2</td><td>4%</td><td>—</td></tr><tr><td><code>P08</code></td><td>PC-2 closed lifecycle union</td><td>3</td><td>M</td><td>2</td><td>4%</td><td>—</td></tr><tr><td><code>P09</code></td><td>Gates &amp; artifacts: benches, coverage, screenshots, guards, docs-gates</td><td>4</td><td>M</td><td>2</td><td>4%</td><td>—</td></tr><tr><td><code>P10</code></td><td>Docs truth batch</td><td>3</td><td>M</td><td>3</td><td>20%</td><td>—</td></tr><tr><td><code>P11</code></td><td>Deploy drafts: backup unit, sibling nix, atomic-write fate</td><td>3</td><td>S</td><td>2</td><td>20%</td><td>—</td></tr><tr><td><code>P12</code></td><td>Upstream pipeline: watchlist, filings, FTS ask, LICENSEs</td><td>3</td><td>M</td><td>2</td><td>20%</td><td>owner (filings)</td></tr><tr><td><code>P13</code></td><td>API/const polish + filter-rejection error writer</td><td>2</td><td>S</td><td>1</td><td>20%</td><td>—</td></tr><tr><td><code>P14</code></td><td>Apply the owner answers across surfaces</td><td>4</td><td>M</td><td>3</td><td>20%</td><td>owner</td></tr><tr><td><code>P15</code></td><td>Deploy wave: ContentHash v2, rebuild, aiDids, CSP</td><td>5</td><td>L</td><td>4</td><td>20%</td><td>owner window</td></tr><tr><td><code>P16</code></td><td>Decision tails: PII, &gt;1MiB, pixel home, coverage, lint, mobile</td><td>4</td><td>L</td><td>4</td><td>20%</td><td>owner</td></tr><tr><td><code>P17</code></td><td>Upstream fold-ins &amp; bump riders</td><td>2</td><td>M</td><td>1</td><td>20%</td><td>external bumps</td></tr><tr><td><code>P18</code></td><td>Watch lane: cqrs v5, fleet index, OIDC ops surface</td><td>2</td><td>S</td><td>1</td><td>20%</td><td>external</td></tr><tr><td><code>P19</code></td><td>ScanPage spike: decide, then re-port if merged</td><td>3</td><td>M</td><td>1</td><td>20%</td><td>owner</td></tr><tr><td><code>P20</code></td><td>Telnyx 2027-01 window: MOS poller + DTO verify</td><td>4</td><td>XL</td><td>3</td><td>rest</td><td>API window</td></tr><tr><td><code>P21</code></td><td>Advisory hygiene: go-licenses, targeted verification</td><td>2</td><td>M</td><td>1</td><td>rest</td><td>—</td></tr><tr><td><code>P22</code></td><td>Catalog infra push</td><td>3</td><td>S</td><td>2</td><td>rest</td><td>owner push path</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="fine"><span class="num">03</span>Fine plan — every task ≤ 12 minutes</h2>
+        <p>
+          116 tasks, 21.5h total, in execution
+          order. The number IS the rank: tier first, then dependency order inside the
+          tier. Nothing here is allowed to become a two-hour task — if it grows, it
+          is a missing work package.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th>Tier</th><th>Task</th><th>Parent</th><th>≤</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>F01</code></td><td>1%</td><td>Set the cqrs-lint source hash to the surfaced got value (BH3IG…)</td><td><code>P00</code></td><td>5m</td></tr><tr><td><code>F02</code></td><td>1%</td><td>Set cqrs-lint's OWN vendorHash to the surfaced got (jTwZn…), not the root's</td><td><code>P00</code></td><td>12m</td></tr><tr><td><code>F03</code></td><td>1%</td><td>Verify `nix develop -c echo ok` + root `nix build` against vendorHash.nix</td><td><code>P00</code></td><td>12m</td></tr><tr><td><code>F04</code></td><td>1%</td><td>Record the three-hash trap in docs/gotchas.md (re-blanked 2026-12-02, restored 2026-12-11)</td><td><code>P00</code></td><td>12m</td></tr><tr><td><code>F05</code></td><td>1%</td><td>Confirm the gate condition against the locked nixpkgs rev f13cc22 (go_1_27 = 1.27.4)</td><td><code>P01</code></td><td>5m</td></tr><tr><td><code>F06</code></td><td>1%</td><td>Bump go.mod `go 1.27.3` → `go 1.27.4`; `go mod tidy -diff` clean</td><td><code>P01</code></td><td>8m</td></tr><tr><td><code>F07</code></td><td>1%</td><td>`govulncheck ./...` prints zero + `nix build` version parity + targeted tests</td><td><code>P01</code></td><td>12m</td></tr><tr><td><code>F08</code></td><td>1%</td><td>Update the posture doc STATUS block; delete the TODO row into CHANGELOG</td><td><code>P01</code></td><td>10m</td></tr><tr><td><code>F09</code></td><td>1%</td><td>TODO_LIST errata: retire the DOMAIN_LANGUAGE sweep row and the ops `&lt;dl` row; fix parseFilters' path</td><td><code>P02</code></td><td>12m</td></tr><tr><td><code>F10</code></td><td>1%</td><td>Re-measure coverage with a coverprofile; write the per-package note into the coverage row</td><td><code>P02</code></td><td>12m</td></tr><tr><td><code>F11</code></td><td>1%</td><td>Add the 15-15 §f delta rows (docs-gates quirk, templ-sandbox filing) to TODO_LIST</td><td><code>P02</code></td><td>10m</td></tr><tr><td><code>F12</code></td><td>1%</td><td>Bank the T14 pin receipts for httputil + go-etag (tag type + proxy spot)</td><td><code>P02</code></td><td>10m</td></tr><tr><td><code>F13</code></td><td>1%</td><td>Confirm CI green on the newest pushed head; push the unpushed annotation sweep</td><td><code>P02</code></td><td>12m</td></tr><tr><td><code>F14</code></td><td>1%</td><td>Run the docs gates (counts, links) + dprint; record receipts</td><td><code>P02</code></td><td>12m</td></tr><tr><td><code>F15</code></td><td>1%</td><td>Enumerate all 15 open owner calls with row citations</td><td><code>P03</code></td><td>10m</td></tr><tr><td><code>F16</code></td><td>1%</td><td>Write recommendation + consequence for the identity/CSP/PII/catalog group</td><td><code>P03</code></td><td>12m</td></tr><tr><td><code>F17</code></td><td>1%</td><td>Write recommendation for the analytics/UI group (D1-D5, pixel home, mobile, &gt;1MiB, coverage)</td><td><code>P03</code></td><td>12m</td></tr><tr><td><code>F18</code></td><td>1%</td><td>Write recommendation for the process group (lint policy, AGENTS budget, filings, push cadence, spike)</td><td><code>P03</code></td><td>12m</td></tr><tr><td><code>F19</code></td><td>4%</td><td>Read deploy/systemd/pbx-lens-backup.service vs runbook step 7: is identity.db staged?</td><td><code>P04</code></td><td>10m</td></tr><tr><td><code>F20</code></td><td>4%</td><td>Align the unit (stage identity.db) or annotate the runbook; bank the receipt</td><td><code>P04</code></td><td>12m</td></tr><tr><td><code>F21</code></td><td>4%</td><td>Re-verify TestIdentityExportWhileAnotherInstanceIsLive against a real live serve</td><td><code>P04</code></td><td>12m</td></tr><tr><td><code>F22</code></td><td>4%</td><td>Inventory `lens.*` codes that still lack a family template</td><td><code>P05</code></td><td>10m</td></tr><tr><td><code>F23</code></td><td>4%</td><td>Templates: lens.cli.missing_db + lens.purge.* with render tests</td><td><code>P05</code></td><td>12m</td></tr><tr><td><code>F24</code></td><td>4%</td><td>Templates: lens.backup.* + lens.retention.* with render tests</td><td><code>P05</code></td><td>12m</td></tr><tr><td><code>F25</code></td><td>4%</td><td>Templates: ingest rejection codes with render tests</td><td><code>P05</code></td><td>12m</td></tr><tr><td><code>F26</code></td><td>4%</td><td>cmd/pbx-lens + internal/cli test and lint pass</td><td><code>P05</code></td><td>12m</td></tr><tr><td><code>F27</code></td><td>4%</td><td>Record the default decision in docs/http-stack.md (client-side stamp)</td><td><code>P06</code></td><td>8m</td></tr><tr><td><code>F28</code></td><td>4%</td><td>Render the footer stamp + RelativeTime chips client-side</td><td><code>P06</code></td><td>12m</td></tr><tr><td><code>F29</code></td><td>4%</td><td>Re-run scripts/poll-304-probe.js AFTER; record the numbers</td><td><code>P06</code></td><td>12m</td></tr><tr><td><code>F30</code></td><td>4%</td><td>Update the caching docs and close the row</td><td><code>P06</code></td><td>8m</td></tr><tr><td><code>F31</code></td><td>4%</td><td>Re-derive package sizes + fan-in/out at HEAD</td><td><code>P07</code></td><td>12m</td></tr><tr><td><code>F32</code></td><td>4%</td><td>Redraw both D2 diagrams for the post-split shape</td><td><code>P07</code></td><td>12m</td></tr><tr><td><code>F33</code></td><td>4%</td><td>Re-score the structural assessment (web/serve/query/identity)</td><td><code>P07</code></td><td>12m</td></tr><tr><td><code>F34</code></td><td>4%</td><td>Write the re-assessment report; close FM#11 into CHANGELOG</td><td><code>P07</code></td><td>12m</td></tr><tr><td><code>F35</code></td><td>4%</td><td>Deepening #2: name the page chrome as one value</td><td><code>P07</code></td><td>12m</td></tr><tr><td><code>F36</code></td><td>4%</td><td>Deepening #3: deepen the serve boot so tests stop re-assembling it</td><td><code>P07</code></td><td>12m</td></tr><tr><td><code>F37</code></td><td>4%</td><td>Deepening #3: migrate the tests + verify-all spot lane</td><td><code>P07</code></td><td>12m</td></tr><tr><td><code>F38</code></td><td>4%</td><td>Deepening #4 (speculative): place Identity at a package seam — decide and record</td><td><code>P07</code></td><td>10m</td></tr><tr><td><code>F39</code></td><td>4%</td><td>Read the decider booleans + projection/query usage</td><td><code>P08</code></td><td>10m</td></tr><tr><td><code>F40</code></td><td>4%</td><td>Design the CallState sum type + hash-safety check</td><td><code>P08</code></td><td>12m</td></tr><tr><td><code>F41</code></td><td>4%</td><td>Implement the decider + projection adaptation</td><td><code>P08</code></td><td>12m</td></tr><tr><td><code>F42</code></td><td>4%</td><td>Adapt queries/views + tests</td><td><code>P08</code></td><td>12m</td></tr><tr><td><code>F43</code></td><td>4%</td><td>`-race` suite + goldens + CHANGELOG</td><td><code>P08</code></td><td>12m</td></tr><tr><td><code>F44</code></td><td>4%</td><td>Re-run BenchmarkConcurrentPoll + BenchmarkIngestCDR; refresh http-stack and the stale AGENTS line</td><td><code>P09</code></td><td>12m</td></tr><tr><td><code>F45</code></td><td>4%</td><td>Investigate the docs-gates `annotate &lt;dir&gt;` ratchet quirk; document or file</td><td><code>P09</code></td><td>12m</td></tr><tr><td><code>F46</code></td><td>4%</td><td>Ops never-ran: accept the existing assertive pin or add the golden scrubber entry</td><td><code>P09</code></td><td>10m</td></tr><tr><td><code>F47</code></td><td>4%</td><td>Query-purity import guard test (no net/http in internal/query)</td><td><code>P09</code></td><td>10m</td></tr><tr><td><code>F48</code></td><td>4%</td><td>Re-render the screenshot baseline; accept or fix the delta</td><td><code>P09</code></td><td>12m</td></tr><tr><td><code>F49</code></td><td>4%</td><td>Coverage attribution re-measure per package post-relocations</td><td><code>P09</code></td><td>12m</td></tr><tr><td><code>F50</code></td><td>4%</td><td>Triage the 36 unarchived status reports against the threshold of 15</td><td><code>P09</code></td><td>12m</td></tr><tr><td><code>F51</code></td><td>4%</td><td>Run one archive-ritual batch (banner + manifest row + README removal)</td><td><code>P09</code></td><td>12m</td></tr><tr><td><code>F52</code></td><td>4%</td><td>Retire the annotate_max ratchet after the ritual</td><td><code>P09</code></td><td>8m</td></tr><tr><td><code>F53</code></td><td>20%</td><td>docs/http-stack.md middleware-chain read-through vs internal/serve</td><td><code>P10</code></td><td>12m</td></tr><tr><td><code>F54</code></td><td>20%</td><td>Analytics denominators spot-check post-relocation</td><td><code>P10</code></td><td>10m</td></tr><tr><td><code>F55</code></td><td>20%</td><td>Surface identity-export in /api/ops's identity card docs</td><td><code>P10</code></td><td>12m</td></tr><tr><td><code>F56</code></td><td>20%</td><td>Adoption map: errors.go error-page row + amber re-skin semantics row</td><td><code>P10</code></td><td>10m</td></tr><tr><td><code>F57</code></td><td>20%</td><td>DOMAIN_LANGUAGE post-/endpoints re-verify (route-table term, where-used cells)</td><td><code>P10</code></td><td>8m</td></tr><tr><td><code>F58</code></td><td>20%</td><td>Sibling repo: fold the backup-rotation opinion into modules/telephony/lens.nix</td><td><code>P11</code></td><td>12m</td></tr><tr><td><code>F59</code></td><td>20%</td><td>Atomic-write draft fate: decide + annotate (only if a second consumer appears)</td><td><code>P11</code></td><td>10m</td></tr><tr><td><code>F60</code></td><td>20%</td><td>Confirm the deploy draft's module options match lens.nix (aiDids)</td><td><code>P11</code></td><td>12m</td></tr><tr><td><code>F61</code></td><td>20%</td><td>Consolidated watchdog sweep (tc #48.., go-etag#2, usermgmt, metaengine)</td><td><code>P12</code></td><td>12m</td></tr><tr><td><code>F62</code></td><td>20%</td><td>Stage the go-etag OnError filing draft</td><td><code>P12</code></td><td>10m</td></tr><tr><td><code>F63</code></td><td>20%</td><td>Draft the templ sandbox false-positive filing + pick the owning repo</td><td><code>P12</code></td><td>12m</td></tr><tr><td><code>F64</code></td><td>20%</td><td>erraudit --enforce-coded-errors posture note in DOMAIN_LANGUAGE</td><td><code>P12</code></td><td>10m</td></tr><tr><td><code>F65</code></td><td>20%</td><td>FTS B-gate ask: draft the upstream ask from the cqrs-lint policy row</td><td><code>P12</code></td><td>12m</td></tr><tr><td><code>F66</code></td><td>20%</td><td>LICENSE files: go-appkit + the cqrs-lite submodules (upstream hygiene)</td><td><code>P12</code></td><td>12m</td></tr><tr><td><code>F67</code></td><td>20%</td><td>Buildflow advisory-vs-fatal decision recorded in buildflow-dev-gate.md</td><td><code>P12</code></td><td>10m</td></tr><tr><td><code>F68</code></td><td>20%</td><td>Refresh docs/upstream-filings.md ledger for the staged batch</td><td><code>P12</code></td><td>12m</td></tr><tr><td><code>F69</code></td><td>20%</td><td>go-etag HitRatio exact-accounting note in the lib report</td><td><code>P12</code></td><td>10m</td></tr><tr><td><code>F70</code></td><td>20%</td><td>DefaultExportBatchSize const-block decision + implementation if yes</td><td><code>P13</code></td><td>10m</td></tr><tr><td><code>F71</code></td><td>20%</td><td>webObservation vs querytest fixture shape check; dedupe if identical</td><td><code>P13</code></td><td>12m</td></tr><tr><td><code>F72</code></td><td>20%</td><td>Route parseFilters rejections through the family writer (JSON twins + tests)</td><td><code>P13</code></td><td>12m</td></tr><tr><td><code>F73</code></td><td>20%</td><td>Apply the D1 date-vocabulary answer across surfaces</td><td><code>P14</code></td><td>12m</td></tr><tr><td><code>F74</code></td><td>20%</td><td>Apply the D2-D5 UI answers</td><td><code>P14</code></td><td>12m</td></tr><tr><td><code>F75</code></td><td>20%</td><td>Apply the identity posture answers (TLS stanza, bootstrap, migration story)</td><td><code>P14</code></td><td>12m</td></tr><tr><td><code>F76</code></td><td>20%</td><td>Apply the 2026-11-20 pack answers (PII boundary, CSP, catalog, dossier)</td><td><code>P14</code></td><td>12m</td></tr><tr><td><code>F77</code></td><td>20%</td><td>ContentHash v2 rehearse: `refresh -since 0`, classify only</td><td><code>P15</code></td><td>12m</td></tr><tr><td><code>F78</code></td><td>20%</td><td>ContentHash v2 apply + search-index rebuild</td><td><code>P15</code></td><td>12m</td></tr><tr><td><code>F79</code></td><td>20%</td><td>Read-model rebuild via cli.ResetReadModel (runbook)</td><td><code>P15</code></td><td>12m</td></tr><tr><td><code>F80</code></td><td>20%</td><td>Deploy both hosts with aiDids; verify /ops + /api/ops</td><td><code>P15</code></td><td>12m</td></tr><tr><td><code>F81</code></td><td>20%</td><td>CSP enforce flip bundled into the deploy</td><td><code>P15</code></td><td>12m</td></tr><tr><td><code>F82</code></td><td>20%</td><td>PII: E164 normalization at the chosen boundary</td><td><code>P16</code></td><td>12m</td></tr><tr><td><code>F83</code></td><td>20%</td><td>PII: ParticipantHash + policy flag + docs</td><td><code>P16</code></td><td>12m</td></tr><tr><td><code>F84</code></td><td>20%</td><td>&gt;1MiB transcripts: chosen policy + implementation</td><td><code>P16</code></td><td>12m</td></tr><tr><td><code>F85</code></td><td>20%</td><td>Pixel-baseline durable home decision</td><td><code>P16</code></td><td>8m</td></tr><tr><td><code>F86</code></td><td>20%</td><td>Coverage-80 call: list the top-3 uncovered packages if chased</td><td><code>P16</code></td><td>12m</td></tr><tr><td><code>F87</code></td><td>20%</td><td>Lint-policy intent: comment the why or revert (lll, run.go, tagliatelle)</td><td><code>P16</code></td><td>12m</td></tr><tr><td><code>F88</code></td><td>20%</td><td>Gate-hardening residue: golangci-lint config verify + rejection proof</td><td><code>P16</code></td><td>12m</td></tr><tr><td><code>F89</code></td><td>20%</td><td>Hooks residue: AGENTS-budget CI job + 220-line seed proof</td><td><code>P16</code></td><td>12m</td></tr><tr><td><code>F90</code></td><td>20%</td><td>AGENTS.md budget re-curate or raise</td><td><code>P16</code></td><td>12m</td></tr><tr><td><code>F91</code></td><td>20%</td><td>Mobile card-list: sketch vs scroll table</td><td><code>P16</code></td><td>12m</td></tr><tr><td><code>F92</code></td><td>20%</td><td>Mobile: implement the card-list at 375px</td><td><code>P16</code></td><td>12m</td></tr><tr><td><code>F93</code></td><td>20%</td><td>Mobile: probe/golden verify</td><td><code>P16</code></td><td>12m</td></tr><tr><td><code>F94</code></td><td>20%</td><td>Browser-level htmx 304 + DOM-churn check (owner)</td><td><code>P16</code></td><td>12m</td></tr><tr><td><code>F95</code></td><td>20%</td><td>tc next-bump fold-ins (#48/#49/#50/#51/#55/#59/#60/#61/#63)</td><td><code>P17</code></td><td>12m</td></tr><tr><td><code>F96</code></td><td>20%</td><td>templCliPackage adoption on the go-nix-helpers bump</td><td><code>P17</code></td><td>12m</td></tr><tr><td><code>F97</code></td><td>20%</td><td>art-dupl suppressed-bucket surface on its pin bump</td><td><code>P17</code></td><td>12m</td></tr><tr><td><code>F98</code></td><td>20%</td><td>go-etag#2 fold-in when it lands</td><td><code>P17</code></td><td>12m</td></tr><tr><td><code>F99</code></td><td>20%</td><td>Dependabot new-deps confirmation (httputil, server_timing, go-etag)</td><td><code>P17</code></td><td>10m</td></tr><tr><td><code>F100</code></td><td>20%</td><td>cut-release proxy-tail retry only if it actually flakes</td><td><code>P17</code></td><td>8m</td></tr><tr><td><code>F101</code></td><td>20%</td><td>dependabot-core#16538 watch + pinning decision</td><td><code>P17</code></td><td>8m</td></tr><tr><td><code>F102</code></td><td>20%</td><td>cqrs v5 readiness census (StreamRef→StreamKey)</td><td><code>P18</code></td><td>12m</td></tr><tr><td><code>F103</code></td><td>20%</td><td>Fleet index refresh trigger check post-bumps</td><td><code>P18</code></td><td>8m</td></tr><tr><td><code>F104</code></td><td>20%</td><td>OIDC handoff error code surfaced in /api/ops notes</td><td><code>P18</code></td><td>12m</td></tr><tr><td><code>F105</code></td><td>20%</td><td>Legacy-keyed rebuild slot booked in the deploy runbook</td><td><code>P18</code></td><td>8m</td></tr><tr><td><code>F106</code></td><td>20%</td><td>Record the owner decision (merge / rework / park)</td><td><code>P19</code></td><td>8m</td></tr><tr><td><code>F107</code></td><td>20%</td><td>If merge: re-port the walk onto streamViews(batchSize)</td><td><code>P19</code></td><td>12m</td></tr><tr><td><code>F108</code></td><td>20%</td><td>If merge: suites + goldens prose review + push</td><td><code>P19</code></td><td>12m</td></tr><tr><td><code>F109</code></td><td>rest</td><td>MOS poller design refresh against the current code</td><td><code>P20</code></td><td>12m</td></tr><tr><td><code>F110</code></td><td>rest</td><td>DTO live-verify checklist (Detail Records, insights, MP3 Range)</td><td><code>P20</code></td><td>12m</td></tr><tr><td><code>F111</code></td><td>rest</td><td>Calendar entry + quarterly checklist ownership</td><td><code>P20</code></td><td>8m</td></tr><tr><td><code>F112</code></td><td>rest</td><td>go-licenses advisory half: disposition the 17 missing LICENSEs</td><td><code>P21</code></td><td>12m</td></tr><tr><td><code>F113</code></td><td>rest</td><td>Targeted-verification stack doc row (buildflow-dev-gate)</td><td><code>P21</code></td><td>10m</td></tr><tr><td><code>F114</code></td><td>rest</td><td>Detect-only advisory triage: confirm the remaining dispositions</td><td><code>P21</code></td><td>12m</td></tr><tr><td><code>F115</code></td><td>rest</td><td>Re-verify the catalog rehearsal (strict gate, union, chips)</td><td><code>P22</code></td><td>12m</td></tr><tr><td><code>F116</code></td><td>rest</td><td>Push the catalog expansion once the owner grants the path</td><td><code>P22</code></td><td>12m</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="graph"><span class="num">04</span>Execution graph</h2>
+        <p>
+          The sequencing rule: truth before judgement, decisions before their tails,
+          and one gate receipt at the end. The graph is rendered from a D2 source and
+          inlined as a data URI so the report stays a single self-contained file.
+        </p>
+        <div class="graph">
+          <img alt="Execution graph: build truth, security gate, backlog truth and the decision sheet feed the three Pareto tiers, which all converge on one gate receipt" src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz48c3ZnIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIGRhdGEtZDItdmVyc2lvbj0idjAuOS4wIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWluWU1pbiBtZWV0IiB2aWV3Qm94PSIwIDAgMzY1MyAyNzE4Ij48c3ZnIGNsYXNzPSJkMi0xMjAyMTE5NTU1IGQyLXN2ZyIgd2lkdGg9IjM2NTMiIGhlaWdodD0iMjcxOCIgdmlld0JveD0iLTEzIDMgMzY1MyAyNzE4Ij48cmVjdCB4PSItMTMiIHk9IjMiIHdpZHRoPSIzNjUzIiBoZWlnaHQ9IjI3MTgiIHJ4PSIwIiBmaWxsPSIjMUUxRTJFIiBjbGFzcz0iIGZpbGwtTjciIHN0cm9rZS13aWR0aD0iMCIgLz48c3R5bGUgdHlwZT0idGV4dC9jc3MiPjwhW0NEQVRBWwouZDItMTIwMjExOTU1NSAudGV4dCB7Cglmb250LWZhbWlseTogImQyLTEyMDIxMTk1NTUtZm9udC1yZWd1bGFyIjsKfQpAZm9udC1mYWNlIHsKCWZvbnQtZmFtaWx5OiBkMi0xMjAyMTE5NTU1LWZvbnQtcmVndWxhcjsKCXNyYzogdXJsKCJkYXRhOmFwcGxpY2F0aW9uL2ZvbnQtd29mZjtiYXNlNjQsZDA5R1JnQUJBQUFBQUJRQUFBb0FBQUFBSGF3QUFndUZBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUJQVXk4eUFBQUE5QUFBQUdBQUFBQmdYZC9WbzJOdFlYQUFBQUZVQUFBQTBRQUFBU2dHV3lkc1oyeDVaZ0FBQWlnQUFBek9BQUFSYU5XZ1BIQm9aV0ZrQUFBTytBQUFBRFlBQUFBMkc0VWUzMmhvWldFQUFBOHdBQUFBSkFBQUFDUUtoQVg4YUcxMGVBQUFEMVFBQUFESUFBQUE2R3VLQ2kxc2IyTmhBQUFRSEFBQUFIWUFBQUIyaDFTQ3FtMWhlSEFBQUJDVUFBQUFJQUFBQUNBQVVnRDJibUZ0WlFBQUVMUUFBQU1yQUFBSUZBYkRWVTF3YjNOMEFBQVQ0QUFBQUNBQUFBQWcvOUVBTWdBREFna0JrQUFGQUFBQ2lnSllBQUFBU3dLS0FsZ0FBQUZlQURJQkl3QUFBZ3NGQXdNRUF3SUNCR0FBQXZjQUFBQURBQUFBQUFBQUFBQkJSRUpQQUVBQUlQLy9BdTcvQmdBQUE5Z0JFU0FBQVo4QUFBQUFBZVlDbEFBQUFDQUFBM2ljak01TkxxTUJITWZ4enpQdHpIUTZuV2xuMUd1TGh5cXRxdGJid2xJa3BBa2g0UUtXWWlOMnJvUURDQ0hjaER2WS82Vk5EeUMvN1NmNWZaSElTRkNRVGFwb1NHWGxwR3JxbWxyYU9yYnQyTFd2NTlDeFUrY3VYYWZsQ0lheU1aVGRnZHpUYytESWlUTVhydm95M3BVVTVlVDduL0VSci9FU3ovRVVqL0VROTNFWHQzSHpWaG0wZkcySkRadTYxbXhadFc1QjNhSWxEVTNMV2xhMGZaT1I5ZDBQUCtYOGt2ZGJ3UjkvRlpYODg5K0lzbEZqeGsyWU5LV2lhdHFNV2FrNTgybzZmQUlBQVAvL0F3RDB0U25VQUFBQWVKeDhsMnR3RzlkMXg4KzlBTEdrQUQ1QVlMRUFpTmZ1a2xnQUJBZ1FpOTBGQ0JBUVFZQ0VLSklnQWRFVUtaR1NLRXJVTzVhYXlKR3RTbTVOVzZycnVreWkxQjVIMHloTlptcFA3WWs4bVpIaThhUVBxMWJwUm5VbTA5VE9TNHJiRDR3bjhVd2FsbWxTMjF4MGRnRlNsUHI0c0xNWXpPNjkvL003NS96dldhaURLUUFzNEN1Z2dRWm9obFlnQVhnamJleWdPWTRsSkY2U1dFb2pjY2hJVEtHZnlrc0k3WWhwUlZIYm5mMWw5dHpGaTJqM0JYeGwvVVRQNHNMQzI3T1BQU2IveWNxSGNoUzkreUZnMEFCZ0oxNkNCakFDbUFpZTgzbzVWcWZUbUhnVHk3SEVkOTF2dTFzOUxkcG16NC92emQ2YlN2OHFnejR6UHkrZFRDUk95dE40YWYzUjVXVUFBQVN4eWhwdXcxZkJDVkRIZUwxQ1RCVDVxSVVpdkY2VzBlbElzOFhDUjBXSjB1bFFxZlFITzRjWHk2bTlqcEE5RzBqUDhORTk2ZkNRdTR1Yk00eS9lUHpZaTZWdWoraGcrczZXU3VleVBpWVdpcXJyVHdPZ0g2ZzZsYmhKbXVSSjFqaU5IcGQvOVBISGVHbmczb0Q4NDAwZFhud1ZQUCtYRGo0cVNnSXI4RWFkRHUxOTVKbmgwY3VUdVJsSGx5MGJ6YzRKcDQreTIwMS8vTDc3YUUwSzd4THQ3WDFuUytlL1FMYitWVjcraU81VTlwZ0dnTmZ3a3NLT04vTEc2VEplV24rMHB2RU9Yb0s2NnY4ME9WMUdicnkwZm5NUU5tTEF2NCtYRkVhOGtUZFpMQlF2aXBLSk43TEdtQ2l4aEliVmNLekZRaHFuNXk4WUtJUFdRQnJPSHhxdDEyaGo1Nlh6TWEyR3dFdnlYekI1aHNremFIYjlVWFEwZUx6enkvS3JhTmVYTzQ4SDVSY0FBS3Z4SDhKWG9mbWhURmhJczA3SFJVVlJpQ2trU0xQRmdvWkxGd2NITDViS0Z3cUZDK1hrWk9UWTd0M0hJcnNOdTE0NmV2U0Y4ZkVYamg1OWFkZU8vbk9seDU5Ly92SFN1WDRsQnF6R29NZExvQWV6R2tWMVpaWTFHdm1vdWpZNy9lYlFxZlF6SjA3TVBWS2VmR1FXTDdWUEZCYm01VTlSb1c5Z1VGSTVCQ3ByNkZmNEtvUlVoWnlrMW9ZUTgzbzVyZ3MvbURGRkowVzVzS0lldGVUUGRrYlpmWHhmd2RudG5uWDMrb1haWkhLZURibDJkRW45ZE5RKzQrMXRGK2NOUXJDbkk1U01NRDVIazc4eGtJMUVpNkZRdStpa1kwRzMzNjczdFlUNnVtTVRVVURnQUVDZjRpVWdsRWhZZ1NaWjQ3L2RSaC9jeGtNREErczNZSU1uZWgydGdoM2FBU2pHSzhSRUthWktJemhWS0dsa09WWkZLd2xxZ2IzVk8vNm5YekYyK2dKRFRnOXpzR2RxTEVkb21IRUxtMmJQSFlnYWR2U05UUmpkY2RaalRsajhKL2ZJNy9VNEFsbkdmYWs1RmZaM0FJWlNaUTE5Z3BmQlZLdGdqaVZZSTA4UzFiMnFPVlF3TXpxQ3RGaVFuOW5oMFJEWkVxYUx2bjF6eVgwRHFXSXk3OTdPZWpJRzJobkZ5Mi90ZG5MUG5DNmZUZWNYcHNjT01wNktnMUxpUXRCVldVUGZSS3ZnZUtCS0h1b1RTcWREcmR1UHBQcU9weU41VzRBTU80TjVydHpQOUZqYTZURkQ2c3hZNlV5S29VU1ROVHdSTHk4NHpaS1RWcGlGSzJ2b1J4c3hWSmtwNmlsTzREZGdTY0xtUnIvYmN5cDVRQXFrUGRweWp0QTRobTNiVSs2RWk4dDRCd3hQbnl2K1h0cGxMNys1SGs4NC9QbCsyVUdGeS9ISmc0QlYvZitJVnNFSzdnY2lJTTA2Z3Jac3FOZlFLaXBFOVIxTForYWxtVU1JeTkrdW14eGdrMjFPZC9HN1NKdEo4T09HM2pQRnNUUHA4MGNhYlEwamUwbWphSFloNzlCSVVlWGtBa0FaL0lPcTM3S0NKTVJxbkZpR1ZEMW9memFiMzBFRldscmJITG1GQmZUMWROM0kwR1FEa1RITWp2VExNd0NnZ1ZERmd6NUNxOUFOdlRDeVdVV0NkOHROWFpRbmxlNDM2M1FzdzZsbytGck9OUnM1SjgwV1U2M05HRy8xbWYrY2V0Ukx0OW9ZazVXTDd1bzJ0emUrTW0ra0ltTlJqbWxzN2VpZW5aaEluUm9POUtZNk8xTzk0c0F1UHJ5cmlXNnhXM2Qra011NEV4YXQzdWR3ZHpWcXpibE9ZVFJBMUdWYUJIZHMyRy9VdDVrcGw5UWJHZzZqMXpPQ2tFb0pRa2ErM090bDdGcXRLVUJ5WFNxYkVnQjZIeS9YbkdDalJoVTNVN1FTeGxKSnc0NUVSd1pMd1VoSHNnTXZ2elZQaHcvTXlIZVFQNWYyZHNqWG9GS0JQQUI4QzkvQVhoQUJRQWZTZWRoY2V3VXZnMEZkMjhpYmVNTEVjZ1JaR3RkOGI4L1gzNWgrZmc5ZWxsMElic2wzZjNIc3lkbzdsVFg0SVY2RzVpcGpJMi9jTE9OWHV2eWxwZ1l0UWVqckxZYUVnQSt2WHpFWkVVcHJ0ZFU0OEsvUkt0RHFYb29wSzlsNElCcGk4MTdLRVJyUGNHYzgwK3dkRGU3Y1VRcDJpYmxTTUN6bTBNb0FHKzRPK21NYkllNlVyOVZ1RzZ6UUtwaTM3ckdWVlk3UXNLT2JzTlRGSG1CVnEvbC9SNnZRREczL3E3ZHYxZ2hxVGk1a01ndkoxT0ZNNW5BcU16S1NTWStPMXZvMWRhWTBkaWFWV3lqdk9uSmtWM2xCNmRkU2hVZWZvTlZhdjk1WHAxYWlsNlBJV3MxVlBVY0JRQmM3WitlUysrSk1QNE1mVXkwbjAwNm4vd2wvSys3d1hUcGRPcHQyMlNlK2dYUVBlWTZTMDFtMENzWXRER3FPVXdWZ0svaWRWSXZCM096dXQ2R1YzVjNpdG9KV0cwM0x0Um5EVVZsRFQ2RlZDS2o1M1hwdXFNZkdRNmRHOWRENGZteVc5WHR5blpFSXpiY3gyY0JVTVRUcThObEVUMWVuSzlMRzVrTCtvb0Z6U0RZNjVMWXgxTFpHV3ZBbml4NHFacklHSEpTVDFEZlNVaGVYOWFuN1d5dHJLSTlQQVZXckwxYVFKRjQxZ2MwNisrVm9iMkY0Vy82cHAraEFvOHZRWWc0YnBndW9NVjEzK1hLL3ZCcnFidENtQ2IyNjFzN0tHbm9YcllENW9WbzExaXp5ZzVGQ3VUUGlUVElLRjJiWWNHQUd4ZVQzYzJtdUUwM0o5bUZmQkpEU0crZ2YwQW8wQXZDYUxmT0U1czF2VHV6VlUzcXRudHEyZC94VnRDSi8xRjVnMlVJN01zdDJKUTRBZkFPdEFQM1FlMXRXWURYVk9aRFFmUFhTcmtKOUU2R3RiMm5ZT1RiY1lLelgxamNUZzZOL09EL1EwTnlnclcvWmxrTXI4cytaZm9icFo1QnR5eTg3cW1OekhSMTVWdjRVRURRQm9PdG9CV3dBdk1UeFZHMHJpU2NvdGpaekVrVFRWNzgwMWFlM05tcjFGbjN5a1MvOStkUmdvNzFKMjJnMVpPVVBqNXNDWm5QQWRQelh2emx0Q1pKa0ozVmE1V2lvaEZVR2JWdHJRcElld05HRXAxdWNocFo2YzROZmJOYmZtamlvdCttMWV2TzJ5YkdieG5EKyt6cHRINjVMaHRyUnorWC9jQmNZdXVCQmpldXJrZUdRMGh2QnlocDZHejhMK28yc3gycXRzYlhmL212L3laUDc5NTA4dVMrZXk4WGorYnpodFd0ZmUvbmxyMTE3TFh2eHVlZWVlT0s1NXk2cVdvc0E2Q2Erb09TTlY0NUNRUlFseFRpTFgveHNzTStlV2N5aDk0UjZxbVg5ZHE1YTcrMEE2Ty94czBxMzgwSWFDN0d0WTRkWnAxTU1seWQ5KzU4WlNQWDZjbzZ3YjA5NjZuRC81NGJ0Y2RzYjNmdS84RGxlR2doNXdrRmhZU0wxeEtVaTFnNENBbnRsRGYwMWZ2Wi85aEFyYkE2SDk3ZFErbDNwb28rR0Qzc0N6dEY0enhBM05ad3JNa25lMSs4TWRrekh5eWUyeDNyRzR2c01FaXU2dXJZTDNvUW40eEhwc05qdWpMR2hpWkdlSWJPMnNaeU5sNEtBbGI1SC80SXZRSU5TOVJLdm5INUsyazBDTFNDRkEwc2VXZFlpcmNIZXhNdi9pb3g3SnlkWDM3QVhiRlNRa21QWFJmU2kvTm5zZFlXTHJiS0cvZzVmQU05RE1halNUVFRKRXZkdDhSZkQ4N1RQT1J4UGpnK2w2YkF6U0tMTWI0MVVsMU9hRW52bkRDSXRPa0xGL3V5UTJlUkEvT0IzREUyZHUvUDVBMUdGUDRaSVpRMjlvK2JlQjRBWUhiR3hrZWErOTlZY1IzZC9RRU4xN29LcmZyQTN2RDBaUzgvMzVEK1RpZTFzNnpMRlhhR2hNSGFOY2VXRHNRbFU4QVZuNWtZeTZSM3lxN2svT3Z6azFVSE95Vk50L0dPSE9qb1B6dlh1amFuNUR5cjlqUytvL1ozR0VpM1FaSk9HZUYzSGpXVGt0OUJYRWdXZldmdjV2M2xsY3BBdlBIM3BwZXFzNGErc29XWDhMTGdoQ0FtVmo2cDB5NWloNUpNZ3ErNm8yZm85b0ttWnFUcFdmSnlhbFZqSnhZcVJFbDgrNFBDWm5WRVBQMlAwc0QxQ01PblAxY1h6a1dLWGx5OGFRbVBSUUY5M2k5WldpSFlQK2ZjUDBjbHdzN1lsMk5zWkhnMmhJODd0YkRnYkQzdWpySHc3MCsyUGVWdHRBMEZCT2ZRQmc2K3lodjUyZzYrcDZxRXFUZE5tVmtWSlBZTnEwbFcrbjBzbVBZUHUra0p2Vjk5dWZzVGVaWlpjeXB6aUd2T1ZEc1ltK014OEluOEtmU2U5d3hlYU9UQ3kvanZPRWFNY3NjOGY5Z1pWc0xuTEMwOWVyWDJQK2VFbnFCblpsZTg0U2VCSi84cFBNaG1GdXg5K2huK0xyTlgvYWRLUDMvMVpJcUdjWDVVeDFJQi9xdVNEVW5GS2xNcUtlaTg5TUpEbWV4S0pudXVIN2k0dTNwdTM3cnQ3NXN6ZGZZREFXeG1EdTdWM09KVzJFaGxwMWsycHovUHBnWUhydGFldDgvY1dGKzhDZ20yVi9XZ2MzMWIycHhDUHRpRjlTdjdOTmMzaFQxOVNkR05nQWRBL3E3N2dWdHlVRmFvWFQ2Z1h5Ukk4eVJLc3hCSW1YbUtuYldPVHJSTjdLWUY2MmlwWXg1WGZOc0c2YVBNc3RpN2VTVnpwdVhuejVzMmVLNGs3ZCs2Z3Vpc0F5a3pHVnRZMEZud1ZPSWdEb0czQVFRS2RBUUFDNHVnZFJRSWdZT0FJK2g0T2dsNWh4QXE4b0I2RTVBOXYzT2k3Y2VQSXJmU3RXK2xidFRNZnZvRldOcjZWU3lXMEl0c0JWZDdCUXlEaEc4cjd4aTJ1YW5XN3JWYTNHdzg1YlZhWHkycHpxdkZXMXRBSSt1TC83OEhmN2krVitwWExHNGw0dVVqRWNHSis3c1NKdWZrVGZIRjBkR1JrZEZTZDV5dFRsVFg0QkY5VjlCQ0lSMytKanNYbFB6UGdsOWQzQThCL0F3QUEvLzhEQU9qTXVIa0FBQUFCQUFBQUFndUY4a1Z3VTE4UFBQVUFBd1BvQUFBQUFOaGRvS0VBQUFBQTNXWXZOdjQ2L3RzSWJ3UElBQUFBQXdBQ0FBQUFBQUFBQUFFQUFBUFkvdThBQUFpWS9qcitPZ2h2QUFFQUFBQUFBQUFBQUFBQUFBQUFBQUE2ZUp3RXdLRktCRkVVeHZIL2R5WUlzZ2dXR1dWWkJtY1JyN3ZPR0M0cWlORmtFRTRROWdwMmswOWl0L3NlNXJWWU52Z0dSdldVWmR2NHN4Y1dMTUVhS3JzaTY0ZGlUMlJ0VWZSTnNTK0t2Wkx0bkdKN25Gak5XQnV5SlZ4TE9wdlI2NDlPVXliYWNHb056cG9iL2VJTWVIV05XNHZiaE01bXVCNXd2VEdXVTF2RHJWYU03Sk5hNyt4b3hVakJYTUdkZ3FtQ0F3VzdDdllWbkNtWUswZ0tqblZCcWhxU2VsdzlSM3BrVzBGYlhkSXFPR1NOdy9DaFoxcnVoOFUvQUFBQS8vOERBQTRoTHY4QUFBQXNBQ3dBVUFDQUFKUUF4Z0RTQU9JQkZBRkVBV1lCcWdHOEFmUUNLQUpXQW9nQ3ZBTGVBMG9EYkFONEE1SURyZ1BnQkFJRUxnUmlCSUlFd2dUb0JRb0ZKZ1ZnQll3RnZBWGlCZm9HSkFaaUJvWUd1Z2I2QnhRSGFnZXFCN1lId2dmY0IvWUlCZ2cyQ0VnSVhBaG9DSDRJcEFpMEFBQUFBUUFBQURvQWpBQU1BR1lBQndBQkFBQUFBQUFBQUFBQUFBQUFBQVFBQTNpY25KVGZhaHRYRU1aL2lpVzFvVFFYeFFUbnhwekx0amdyTmRnaHNhL1dkVXlXR2l2Vkt2MERwYkNXMXBLUXRMdnNydVM0OUFGNjNiZm9XK1NxejlHSEtMMHVNeG9wMnJRUUxFTE10em96MzN4bjVwc0Q3UElQTzlUcTk0RS9tejhZcnJIZlBEWjhqd2ZOQThNN1hEVCtNbHpmaUdrd2FQeHF1TW1YamE3aGozaGIvOTN3eHh6V2Z6WjhuNzM2dWVGUGVGTGZOZnpwanVOdnd3ODQ1TzBTMStBWnZ4bXVzVWRtK0I2Ny9HUjRoNGNZWjYzT1E5cUdHM3pHdnVFbSswQ1BNU1ZUeGlRTWNWd3pac2ljbkppQ2tKaWNNZGZFREhBRStFd3A5ZGVFU0pGaitMKy9Sb1NVNUVUS09LTEVNU1ZrU2tUQnlCaC8wYXlVVjFwUjZ1U0twSnBQeVlpSUs4MllFSkhnU0JtU2toQXpVWjZTa294aldyUW82S3ZlakpJQ2o0SXhVenhTY29hMDZIRE9CVDFHakNsd25DdVRLQXRKdWFia2hranJPNHVRenZTSlNTaE0xWnlFZ2VwMHFpL1c3SUFMSEIweWpkMWt2cWd3SE9ENFRyTkZtOFE0dnNMVC8yNURXYlh1U2szRVF2c3BQYnhpcWpwdmRJSWo3YmpVOWZsV2Nja3hicXYrVkpWOHVFY0RWU2V6SG5QRlhPY3Y4NU04VVpMZzNCNCtvVG9vZEk5d25PcDNRS2dkK1o2QUhpL3A4SnFlZnZ0MDZlSnpTWStBRjVyYm9ZdmphenBjY3FZWmdlTGwyYms2NXBJZmNYeERvREhDSFZ0L3BPZnk5WWJNM0MzYXhSbHlqeG1aYm9ITVdPNHZ6byszbXJEc1VGcHhSNkd1Nk9zZVNhVHNnWFJGOWl4aWFLN0kxQlV6N2VYS0c0WDFiMkNPa05OU1ovdnVYTFpoWWJ1MzJ1SmJVdDFoeDl3MHllU1dpajQwVmU4OXo5em9QNCtJQVNsWEd0RW5aVWFMa2x1OTJ5c2k1a3h4bkttUFgrcVdsUGpySEtsenF5NkptYW1DZ0VSNWNqTDlHNWx2UXRQZXIvamUyVnNpbXpmVEhaMnNiN1ZORldGT05tYjBXcnUzT2d1dHkvSEdCRm8yMWRSeVpNTEN2THlwZUYraXZZcitVTjFmNk91VzhwZ3VzYjZ1TXYvOFArL0FFenphSEhMRUNTT3RJL3dKQzNzajJ2cE90SG5PaWZaZ1FxeFI4bXErMFc0Snd4RWVUem5paU9jOHJYRDZuSEZLaDVNN2FGeG1kVGpseFhzbm14eHV6ZUtNNXc5VjAxYTlqc2ZycjJkYnordnpPL2p5Q3c0cUw2TW9sejNJV1JqYk8vOWZFakVUTFc1dnN5L3VFZDYvQUFBQS8vOERBQWRiVERBQUFBTUFBQUFBQUFEL3pnQXlBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUE9Iik7Cn0KLmQyLTEyMDIxMTk1NTUgLnRleHQtYm9sZCB7Cglmb250LWZhbWlseTogImQyLTEyMDIxMTk1NTUtZm9udC1ib2xkIjsKfQpAZm9udC1mYWNlIHsKCWZvbnQtZmFtaWx5OiBkMi0xMjAyMTE5NTU1LWZvbnQtYm9sZDsKCXNyYzogdXJsKCJkYXRhOmFwcGxpY2F0aW9uL2ZvbnQtd29mZjtiYXNlNjQsZDA5R1JnQUJBQUFBQUJQZ0FBb0FBQUFBSFlBQUFndUZBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUJQVXk4eUFBQUE5QUFBQUdBQUFBQmdYeEhYcm1OdFlYQUFBQUZVQUFBQTBRQUFBU2dHV3lkc1oyeDVaZ0FBQWlnQUFBeXFBQUFSSkUwUnZSRm9aV0ZrQUFBTzFBQUFBRFlBQUFBMkczOGUxR2hvWldFQUFBOE1BQUFBSkFBQUFDUUtmd1g1YUcxMGVBQUFEekFBQUFESEFBQUE2SEg4Q0dkc2IyTmhBQUFQK0FBQUFIWUFBQUIyaE55QVVtMWhlSEFBQUJCd0FBQUFJQUFBQUNBQVVnRDNibUZ0WlFBQUVKQUFBQU12QUFBSUtnandWa0Z3YjNOMEFBQVR3QUFBQUNBQUFBQWcvOUVBTWdBREFpb0N2QUFGQUFBQ2lnSllBQUFBU3dLS0FsZ0FBQUZlQURJQktRQUFBZ3NIQXdNRUF3SUNCR0FBQXZjQUFBQURBQUFBQUFBQUFBQkJSRUpQQUNBQUlQLy9BdTcvQmdBQUE5Z0JFU0FBQVo4QUFBQUFBZkFDbEFBQUFDQUFBM2ljak01TkxxTUJITWZ4enpQdHpIUTZuV2xuMUd1TGh5cXRxdGJid2xJa3BBa2g0UUtXWWlOMnJvUURDQ0hjaER2WS82Vk5EeUMvN1NmNWZaSElTRkNRVGFwb1NHWGxwR3JxbWxyYU9yYnQyTFd2NTlDeFUrY3VYYWZsQ0lheU1aVGRnZHpUYytESWlUTVhydm95M3BVVTVlVDduL0VSci9FU3ovRVVqL0VROTNFWHQzSHpWaG0wZkcySkRadTYxbXhadFc1QjNhSWxEVTNMV2xhMGZaT1I5ZDBQUCtYOGt2ZGJ3UjkvRlpYODg5K0lzbEZqeGsyWU5LV2lhdHFNV2FrNTgybzZmQUlBQVAvL0F3RDB0U25VQUFBQWVKeUVWMnRzRzFkMlB2ZVM0bGpVNkVFT2h5L3hJWExJR1pLU0tJbkRtYUdlMUpONldOVExsbVRIbE9RUWpxMVlzdXlONVpVU3kwbUJPa25yeUVoMjVXM2x1RTFjWTQybTIyeVIxQzNneG5XTEZtaTI3aHBib0VscW9PZ20yZXpDU0xkdFZrM1piVGFReU9JT2FVbFdDL1RIYUFSaTVwN3ZmT2M3M3prRFJUQUNnTlA0Q21pZ0dNckJDQ3lBYVBBWS9LSWdjSlFpS2dwbjBTZ0NNbEFqMkppOStWMGhxQTBHdGFHcWRmZHpNek1vT1kydmJNMGZTYWJUdjV4cGJzNis4V2Z2WlMranMrOEI0TnpYQUxnTHIwSXhHQUFZU2hSNFh1QjBPZzBqTXB6QVVROHJYaWt2clN6VjByYXY3Nzk3LzNjQ1B3aWdnWmFXaGdVeGVpcjdJbDdkV3J4MkRRQUFRVGlYd2ZWNEhTb0Jpcnc4TDBWbFdZeVlMUlRQYzE2ZGpqV1p4WWlzV0hSb2F1elNnZkhMWS9Gam5pR2J3dFgwVjAvMEJlTFdvVEY2OER1bjVxK09pdDVwaXpNeTNYbnNqTStXT2dvSWtnRG9jeFVmeVpmMXNDTExzVWwwTGZ2Vlo1L2gxWlhmWHRuYWlkK04xOEg5ZjhVdmhKYzRTVFRvZE9qVTRXK05UNzQyMlh1OEttbUxoUWFQcG82WWVIcitDKzgzQ2lDaW5tbXo2MHo2MkJtOS9zeHk5a05QT0k4RFBzV3JvQ0c4aTRia0dsN2RXaXpnK3d5dlFsSCtkdytiWEVNWXIyNXRyT1J4SlFIdzkvRXF3U1VhUk1ac3RvaXlyRENpZ1NNUUZZNmlPRUhnWEpobGs3LzN0TjZvMStvTitoUFhYNktLTlZwcGFuUXFxdFh1by9CcTltTkhtOHZWNWtEZXJjVmZWQTJQdUsvOTZsZlgzQ1BEVmI4QXdHcnV6K04xS04vRHZwazE2WFJDUkphaUJSTFF4S0VYOSs5LzhWRCtiOWZRVUZmWDBCQTlkdlhrM0hlR2gzL3I1TW1yWXk4c3B0TUxDK24wSWptWFlLL0hxMENEU1VWZk9KSGpXSU1ZSVlkeXlVLzd6aVVTaXoyamZjdnRMZDE0VlVnTkQ2YnJmb3pHWnNWUVBuOHVsOEY2dkE0aEZabWdtRWtscENndkNHSDh2NHBrc2VRaklGUDdDNUdEM0VRZ1hDdFdqM3RhK09hbnUyTm5RdnVyMmdXK3RqRjBzRG5SdEVEWGg1OXk4VjZuMjJuMGxkVWw2dVJEMFpyUWxLM1M3WEM1REY3cndSNDVGUU1FTmdETTRGV2dTQWFjNUdFNXcvMWI2T3RidUdKbFpXdURZTVFReW1YUWgyZ1RiTUFCV0x5OEZKVVZGUklscUFCWkEwZDZRb25JaXFScStTKzZSeTZ1WVM3b2J2ZEpkWE5OTThlWDlWcDM3ejZibnhscWNkT1Q4YUZENVI3QnlqN3A5QzA4ay8yWjZPQ2VzVENUK21xbjFhTEc2OGhsc0JuZkJWTkJyUUpIY1FhUnBmWVVqZk5Tck5tTWVqeGRUaTE5ZGszcjdQYTJIS3BybVRuRXl4TTFRVk9BOWxSSitPN2JnM1puMnpjR3g1K05MeWNHWDZyOW9iRk01ZDJYeTZDN2FCUHNlL3RocHgwc09oMnk5Wnp1NlB0bWQ3algwY05WU2ZGNHZUWE1OUGtuNk5aell3Y1dXMTJXR2VkZ1IzdVNMVDlhVlpublNzaGwwQ2ErQ3d4VVBlS0tvTFlJa3JpTHBVY0YvVEoxdW5rbUdvelpkR3ZMZXEwOWdhMkNrYWsyY1hJZC9jcXpvK2ZhSE5iQlA5anFhckJ6eXliYkQ0MWxYYjM5UFlCVjdEOUJtMkRkMDgxRUc1U0hLRWl4NkhRYVVaVTFjdmMrMDlrMTM5dzdWYWZGMlFmNlJJTWtOL0RUcjk4U2Fyd3kzYlk0TnJvWWo4OTFNLzVpV2ZRY3RydFFVMUNxSTdrZ3NBS2dSWHlQM0lrMmxEMTZKRlpqZUtLejB6ZlM1WTVXVkpiYTZVclg0Y1Bvd3FtaVNta2lTdXZtaTRvOHZPdHM5dGNCTk9ETjFXSUtiVUlkTk1PQXlnd3ZSUlZKeFY2NHlXTEVJckpjb1ltOEFpRklKUEl5NlhTYVhWM0s1UC9udkx6NnlKZE4wN0ZlcHJMS2FnODJUVXMxbmo4ZHBvcWpoeFNuMitnTmpxU2U3RjRaY0FxQzB5a0l3VWk3NEJkdEhycXk5UU43cktZbG9DME51Q3NqRlZwamQzWExjSUNlSy9HYUdnZDgrbkl6WTJ6dUVrZkQ2RjRvS0FRRGdXQW91K2F6V1NvMEdxdk40Y3h6MDBHS3JXb1V4RzF0c2diT29KSk9HVHJXS01mK3lHai9tclBLRWJEaXUyOGZ0bFhQVFdYdkk0OGNzRm15NzBJdUJ3b0EvQmgvZ0htUUFZQUNCUzV0biszQ2Q0RW12SXNHVVJFcGhoTW90dU5WN2U5ZS82TTdiNTZKNDd2WmhiKzVuLzNuditwOWpqeWZ5eUFqdmd2bEtxK1NRVFJzQy9odkI1dlhETVZGbE01SSsra2orekczOWNCaVJPaFVFVVhlQTlBNDBTWjQxRGpFZUVsMUg4dUUycjUza0I1T05FZ2RqR2VnWVdUL21yUEtYMC8rMUtHTmRuZHRkY0RiOENpOSt1eTdoZHNqbnRBbW1IYkgyTTNUc2w1Ymxkd21DbTNFWGJXUDhaVFh1NnFkLzkrL3pmSFQzZDJuNC9HRjd1NkZlRzA0WEJ1dXJTMzBhdXZpZ2JGenJVdko5bzVCMHJJRVZrZXVENXZSSmpEZ0FyRHNvQ01lN3VVRkM4dnMyQXhKMzlrdlBESGJNaU5YdGRpTGhubDVvanBrQ3R6R2J6WFl1ZDg4Tzc0Y3I3UU5md3Y1dGsxR3pSMjlpamJCK0JpL0ZMK1RlZVVnenpyMDFsSmJoYVBWaERZbUl3MUZSUzlvdGNGSTlsTkF3T1l5NkUyMENZSmExNTNad09kbncvWmhaREs0TUd2U2ZkQndndS8weHQwZWx6TnNkelVIbmg1dm5IUjMycVAyeGthK3FqVTRTL1B1bEszU3doak1qSjcyTlFaN0pnVHJJWk5ac05yS1NyakdjTmRVWHR1R1hBWXQ0RVd3cU80aVNaeWtLQ0xwOWwzR0NLbmg3a0hEYzB0TG5KTzI2UzJNUXArY3VIZEtkL0hpMlIrRS9EcnRuSTdPbjlXU3k2Q3YwQWFZOW1qVFVMRERmeHp0WDNOVk9YanoybktKeGoxQXowMmhhUFlUS1doM29yNXNSWSsvQmhEcEE1UkRHMUFLSUdwRVMyRkhVRVROcmQrLzBxNW45TnBpUnQ5eCtRYmErTGsvS1FoSi84K3pGWS84QzIrZ0RmRHNlVy9YQ1Z4aG42T29LeXZmcnRmcGRWcXF0Rmg1SVZaY1RtbXBZcXJ1TjViZXJxVktLUzFWUXRXZ2pZZitQcDRmNEI2cTl6Ny93MnpGKzF3aUVFaHc3NnZ4U05FemFJUE1WSkVSZGdXa0xEdHh5dFpmZmFOR2I5WnI5eG4zZWRkZnUvcEdQVzJodGNXbVlnSGhMMGJZYXBhdFprZHkvekhHMXJCc3RYbU1uRXZuMnRBVzJvREszVHBRbE1lb0tNUExaays1blRMdTh3ZjAxRjllNlMweDZyWDdETVV0bDkrMnhJYi9XcWM5ZzRwOFRqdjY2VWZlaEovcjVUN0tsclNOcXpzSUJuOHVnLzRWdnd3bGhmNlNvb1UyRUNLeUxFVzNWMVF6Mm5mOHdvWGo1TElGTEphQXpScXdXZ1AwOTI3Y3VIbnp4bzN2UGVPZm5weE1lYjJweWNscFA4R2RBRUQvaE0rVCtvbGsvRW15ckJDelRGeGFpdlo1NTVlVzBPa2plb2RwYTNPSjRFQ2tDOUhQOE12Z0lNKzNZU202YThjZ2NIUmtBeEJaLytpRlJFUFFxMWhINnRMZDhXbXBPUlcxdHBoLzdXRHl3dE8xZFEyQ2ZUZ2lSbzYwU3FkUHk1cWlGWEt1T1pkQm4rQ1hJYmkzanpncElqOFdoVFhwU0xPVFdQK1pQTVYxT3hPQnVwaGpvR2VpUGNCN0ZkZEFUYm9wL2F3aUtyMGRjM1FrTU9Yd0NUNUgwRHhieDN2OEx2c1RmUFdSQXcwSnM3WWkyZFo4b0pya2hJRUJRRi9oODFCTU9vQVJ5YlFqY21Na2o4UVFMamoyK2t0RlNFdmJ5eUxaZi8vOFQvcjcwYjRUN2xHWFhhN01McXcvaFo3UFhqNnpUbkt3NURMb1Uzd2UzSHR5SUZZaU1CNldvN1paK3UraGViN1QyUjFvYUlyVk9Qek9UaU9hL1pjU0Q2OGNpWFdjcEtQK0ticy8wbEFmS1RPR1VNZktVbmxvc2p0eExLcGlEZVl5Nk45VUhRUUFrRmRIUFFxaTJmSGN3dkRYRlFhZVNhZERqRTAwNldNZVQxMmRxM1docC85Y1Z6emxTbFlvRHE2SjA5ajZuV056VFRQSTcvVHViMnlRSTZIczMzZThjbnBwdmIvV2ZjaFk2WjhjcU9KbW51cWNJZkVSMUFDZ2gvaTgydWR0V1BGSUhyWk1RNzJwOHlaYXNqOUY3eWxkL2dydHliZGVQN0R5Uk5jM3o3OUd6RXFqN3FhZnE1b1JJTG85SFhZMml0MGwxZXpkSVhoQjFUV2k0c2VhNHJYKyttaXFlZkpreEJOdWp6M2xFSUkrWjZpRjl0ZDdXd0tzbzRtdUdSYWJCcXhhUjE5RUhnN05ESWQ3elZyYlVEd3lFa2JQMTliN2EzMStvU2I3a1JCdytKMEdSbktHNmdDRE41ZEJEMVUrZ3dCTTNqdFY5cGp0Q3NxS09tc2VnU1ZvZFcvVisyd2lvMWU4VmZXdDhTblhVSVhzOERYNnNLM2ZLWTlIbW80MnRoR1MwUjlIUWlxbldUcnN5bFBwOW9VbXV6cVBpaDJYem56emFqOGdxSVo3eUlNYXlEZVpJb2xzOVMvdnpjNFNucXZoUi9pL1VFMytkdzliamYvdVI5UFRnS0F2bDBRQi9BbmgzNkx5UjV5ZURKZjc4WjZlZUVxSlJKUmJKejYrZVBIakUveVREK1pPUGtnRGd2cGNFbFVVM2hGVXR5Q1pzU2JkYWlvV2ljUlM4WjZlVzN6NndjbTVCMC95NnJ1QW9EUjNGTW40ZlJMZndvaWEwbnRINzEzWEhOOThuV2pRQzRDK3hKZWdraWhkVkRncGY0bVVlckVjSmJJY3hTa2N4WWdLTjJFZUdDOGJQc0llTk0yeUIwM0RSMG9QemxqR3pTY3MzaE5sczNlbUY2WnYzcng1YzNwaCtzNmRPOGkyQUVCMkxuc3VvMm5INnlCQURBRHBRSUJHZEVIZHZtTG9KNlJsQVlFWHB0RVhXSVlTd2c4bmlWSisrUDNETysvTXYvUE85TzNaMjdkbmJ4Zm1PM3lJTmg1OTgzYXNvWTFzQmFEYzkzRWpITUFma1BjTnU5elVIdzc3L2VFd2JneHhYSWhjSkY5N0xvTm0wTGVoaEV4YnkrUGV1NjNXUDAra1VvbmVWS3JYeG5FMkc4ZlJDK24wL0h3NnZUQVdTeVJrT1pHSUVkeTU4VndHa1c5SkRRQ0ZSUFNINk9oNDlqcU52N3VWQW9EL0FRQUEvLzhEQUFoa25wd0FBQUFCQUFBQUFndUY5TVp6VzE4UFBQVUFBUVBvQUFBQUFOaGRvSVFBQUFBQTNXWXZOdjQzL3NRSWJRUHhBQUVBQXdBQ0FBQUFBQUFBQUFFQUFBUFkvdThBQUFpWS9qZitOd2h0QUFFQUFBQUFBQUFBQUFBQUFBQUFBQUE2ZUp3RXdFRXVBM0VVeC9IdiswM1NFSU1ucXFxTFJzYUk2SXlKSFluK0YyL1RXUGduRXBxME84ZXc0Z1pPd3NiV0JlemRwcHZ4MFRlUC9JSlN2OUdDVGlWWmIzUjJSZGFBckExWm4zUjZKcXZsVEMwbjJtZW1STmdmdFJJWEdsRGJrckZHVkxvamJNaU5hc0ttUkxFbU5DZlVVQ3NSOWtIWUQwZjJ6b0Z1bVd1SHN0aGlMTEduYlVvNTUzSVdjcVp5Um5JTzVSekx1WlRUeXBuSnFleUJwamlsc1JYM3R1TGFudGlWVXhWckpuSXFHeExRZjlrckUxNzY1VDhBQUFELy93TUFLYlljd2dBQUFBQXNBQ3dBVUFCOEFKQUF3QURNQU53QkRnRTZBVndCbkFHdUFlWUNHQUpFQW5ZQ3FnTFFBemdEV2dObUEzNERtZ1BNQSs0RUdnUktCR29FcGdUTUJPNEZDZ1ZDQlc0Rm5nWEtCZUlHRGdaTUJuQUdvZ2JpQnZ3SFNnZUtCNVlIb2dlOEI5WUg1QWdVQ0NZSU9naEdDRndJZ2dpU0FBQUFBUUFBQURvQWtBQU1BR01BQndBQkFBQUFBQUFBQUFBQUFBQUFBQVFBQTNpY25KVFBiaHRsRk1WL1RtelRDc0VDUlZXNmliNEZpeUsxWTFNbFZkdXNKcVJXUmtSeDhMZ2dKSVEwdGllMjVmSE15RE4yR3A2QU5XL0JXM1RGUS9BY2lEVzYxOWV1WFJBRks0cDFadWIrT2QrNTUzN0FBWCt5VDZWNkgvaXRuaHF1Y0ZTL05yekh2ZnFGNFgxYTlUM0RWUjdWZmpkY1kxQmJHSzd6ZWExaitDUGVWbjh4ZkkvajZvK0c3M05ZYlJuK21LZlZBOE9mN0R2K01Qd3B4N3hkNGdvODUyZkRGUTdKRGU5eHdBK0c5M21BMWF4VWVVRFRjSTNQT0RKYzV3am9NcVlrWVV6S0VNY05ZNGJNbVJGVEVCSXpZOHdOTVFNY0FUNEpwYjVOaVJRNWh2LzROaUtrWkVha0ZVZVVPQkpDRWlJS1JsYnhKODNLdU5hTzBtZW1TTHI1bEl5STZHbkdoSWdVUjhhUWpKU1lpZFlwS2NsNVNZTUdCWDNsbTFOUzRGRXdKc0VqWThhUUJtMWFYTkpseEpnQ1Iwc3JDYk9RakJ0S2JvbTB2N01JVWFaUFRFcGhyT2FrREpTblUzNnhaZ2RjNG1pVGEreG01Y3V0Q285eGZLdlp3azFpSEYvaTZiL2JZTGJkZDhVbVlxRjZpb1k5RXVWNXF4TWNxZUxTMStjYnhTVXZjVHZwczgza3d4b05sSjNNZWt5UHVjNWY1aWQ1d2lURnVVTjhRblZRNkI3aU9OUG5nRkFWK1k2QUxoZTBlVTFYbjMwNmRQQzVva3ZBSzgxdDA4SHhGVzJ1T05lTVFQSHlXMHNkYzhYM09MNG0wQmlwSFpzK29yazh2U0UzZHd0M2NZYWNZMHF1V3lBemx2T0w4K09kSml3N2xHMjVvMUJYOUhXUEpGTDJRRlNSUFlzWW1pdHlkY1ZVdFZ4NW96RDlCdVlJK1ZycWJOOTlsMjFZMk82dHR2aU9USGZZTVRkT01ya2xvdzlOMVh2UE03ZjY1eEV4SUtPbkVYMHlwalFvdWRPelhSTXhKOEZ4cmo2KzBDMHA4ZGM1MHVkT1hSSXpWUVlCcWRhWmtldHZaTDRKalh0L3kvZk83aExadktudTZHUjlxbDI2U09WMFkwYXZWYjNWdDlCVWpqY20wTENwWnBZakU1Ykt5NU9LOXlYYTIrSWZxdnNMdmQweW5uQkdSc0xnYnpmQVV6eWFISFBDS1NQdElKVlRGblk3TlBXR2FQS0NVejM5aEZpajVMNThvenBKaFJNOG5uSENDUzk0OXA2T0t5Yk91TGcxbDgzZVB1ZWMwZWIwUDUxaUdkL21qRmZyZC8vZTlWZGwydFN6T0o2c241N3ZQTVZILzhPdFgvQjQ2NzdzNkMwZ203T3dhdSsyNG9xSXFYQnhoNXRhdUlkNGZ3RUFBUC8vQXdEMHQwOVJBQUFEQUFBQUFBQUEvODRBTWdBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQSIpOwp9Ci5kMi0xMjAyMTE5NTU1IC50ZXh0LWl0YWxpYyB7Cglmb250LWZhbWlseTogImQyLTEyMDIxMTk1NTUtZm9udC1pdGFsaWMiOwp9CkBmb250LWZhY2UgewoJZm9udC1mYW1pbHk6IGQyLTEyMDIxMTk1NTUtZm9udC1pdGFsaWM7CglzcmM6IHVybCgiZGF0YTphcHBsaWNhdGlvbi9mb250LXdvZmY7YmFzZTY0LGQwOUdSZ0FCQUFBQUFCUlVBQW9BQUFBQUhwZ0FBUmhSQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFCUFV5OHlBQUFBOUFBQUFHQUFBQUJnVzFTVmVHTnRZWEFBQUFGVUFBQUEwUUFBQVNnR1d5ZHNaMng1WmdBQUFpZ0FBQTBhQUFBU05KbXpVdGRvWldGa0FBQVBSQUFBQURZQUFBQTJHN1VyMm1ob1pXRUFBQTk4QUFBQUpBQUFBQ1FMZUFqZWFHMTBlQUFBRDZBQUFBRE5BQUFBNkdmOUJXbHNiMk5oQUFBUWNBQUFBSFlBQUFCMmpGS0hubTFoZUhBQUFCRG9BQUFBSUFBQUFDQUFVZ0QyYm1GdFpRQUFFUWdBQUFNckFBQUlNZ250VnpOd2IzTjBBQUFVTkFBQUFDQUFBQUFnLzhZQU1nQURBZUVCa0FBRkFBQUNpZ0pZLy9FQVN3S0tBbGdBUkFGZUFESUJJd0FBQWdzRkF3TUVBd2tDQkNBQUFIY0FBQUFEQUFBQUFBQUFBQUJCUkVKUEFBRUFJUC8vQXU3L0JnQUFBOWdCRVNBQUFaTUFBQUFBQWVZQ2xBQUFBQ0FBQTNpY2pNNU5McU1CSE1meHp6UHR6SFE2bldsbjFHdUxoeXF0cXRiYndsSWtwQWtoNFFLV1lpTjJyb1FEQ0NIY2hEdlkvNlZORHlDLzdTZjVmWkhJU0ZDUVRhcG9TR1hscEdycW1scmFPcmJ0MkxXdjU5Q3hVK2N1WGFmbENJYXlNWlRkZ2R6VGMrRElpVE1YcnZveTNwVVU1ZVQ3bi9FUnIvRVN6L0VVai9FUTkzRVh0M0h6VmhtMGZHMkpEWnU2MW14WnRXNUIzYUlsRFUzTFdsYTBmWk9SOWQwUFArWDhrdmRid1I5L0ZaWDg4OStJc2xGanhrMllOS1dpYXRxTVdhazU4Mm82ZkFJQUFQLy9Bd0QwdFNuVUFBQUFlSng4ZDN0d0c5ZDEvcmwzUVN3ZklFaThDWWdBQ0N5d0M0QjRrTHNBRmlEZUJKOGd3UGZMa3ZpUVpNbVNJanYwZzdMeWt5WFoxb3hIbzErajBoNlBPL1c0cVJxbm5YVGNOQnA1T2xNbHJqTzEwNGlSeTB3ZmF1dkdyVHEyRlRxeG1vbk5RZDBrRSs1Mkx2aUMxR24rd0owZDNObDd6dmZkNzN6bkxOU0FDd0EvaGw4R0N1cWdDYlJnQUJCMERvb1NSSkV4VVFMSE1UUXRjam9kN1hvZXJUNy9xaUsvL3llZXE3L3kyeFg5ei8zcDBIOHV2b0ZmM2p5Rm5wMjdjRUU2Y09ubzBabDc5eVFmK3VkN0FBQllmZzhBL1JOZWdUclFBT2hvZ1dOWmpsRXFFUkowRE1mUUgzZTlXNitvVnlnc2d2UzM2T0g5eFRIdFQwK2dyeXd0aFUvRzRvOUlZM2hsYzJsdERRQkJYQzdqQUg0TjdBQTFUcGFOaE5OWTRJMG1tbVVacHhvYjlFYWp3RWRGazFLSm5FUEhveDM3enhWall5MVJYWlR0V3VoMk9Rc0pUNzZOY2MycDhtZUdTeTgvM1MvNnZHMWM2dUV6eWNSY3BHMGZidzhBQUFJR0FEZmpGYWlyNEtjZHRFQXpGSE1Sbld5VVBnNTgzdmhaRXEvazduWkwvN0tUVHdLL0JzNUtQdjlIT2lJakNwUlNpZnluejNVY2VHNHNNV1lXZGFJbmZialh4UlF6cnJqT2ZhbnhSM0hYdk9yRk04TXZQOTIzbTFUWGZMU2wrUyt5MGwyYmV5Y3ZLT01Wb01pOUNCUnpjZmdpWHRsYzJ0bERMK0VWcU5uYWM5RE14ZUhUU04rSVZ6YXZkMi90NDdmd0NwZ3IrenFUSU9vRWl0RkZveUpEVXd4RjdvS21tSXR6Y2FPaTc5MjVpMFBGT290S01mTFgvcFJSb1ZUWEZ2Q0s5TFZMbDlEaHpTWDBoUDlrKzB2U045REJsL3duL05JVndKQ1V5M2dldndiTjBGYk5ndEdnVjJPT1QrTkllSWNOWkg5c09UaTkzRmM0R2c1T1A1V1B6S1NkaFdHeURxcCs3NW1obGVYZW5yTVRReTh1OSthVGg1ZmpoNVlUaDVlN0ZrOFQvVlR5RCtBVmFBQjlCUUZ2Tk9pVlNvYWhkQUlmSlFFWTV1S05nMDhVbnBzOEVjNHRIRDFaSERpS1Z3clRvNDkwU3I5RS9hTWpjWUhvRUlGS0xpTUp2d1krQUpPVDVjVEtCVVhDTE1jUk1VV2p1N2VuVkJyMFJwUEpXSW56U1g3SkU3ZE9pY214Z0x2b1MwUU9KaEtMZHNIY0YzUkhySjJ1WWlpY09LYnE2bXB2NTN0aUx0NFl0QXlLL0RnZjlnUnRYbnZIUGpaa0RMVDJpMTBId29CZ0RnQkg4QXJRQkFVak9taUcrcFBsdHh2UmU0M2ZXOGFsZkg3elRaSW5CazR1bzEraURkQVQ1S1k5WlFtaVFERWlvMVJ5UkZlN01uc3pXL1FYNWdVdXBWSG8wb2N5dFFwbVZzdU91UHdHdnRXVmo5ZzdWUWVtK3I1eVVQQTRVcEpsd0IzS0JrUC95anA5ZzNOOEpyVVZ6eTZYMFdkNEZRekVCUWd6RE0zb0JKb1dLcFRjZDVOS21qWWFQK1ZTR2txZnVWTGlqTmcxR2FpRWo3anlFVnVIMXpuR0JQV0N5dU5JNGRXM0Y2M3QrNmRKNkt4dmNFNUlwM3p1VDFnbklIRExaWFFkYlVEcmZlajJtTit1NHZkSEh2YVhEa1g4U1dOQXgxbzdwcVB4cnJhbzBXa3BxWTdOOVR3NUZYS2FPMHlHbnFWOGQ1OUZ3K3ZkdTl4aHJnckxIbmUvbmJ3dUxkWE1sbGEyMlJ0MlA4Z2UxN2J3OW1ic1FmcHdCY3YzMEFaWXdGMGRqeWlIZGlpTk8xZ29JVXFVU2hEZW5UNFJHRHJZSWVac3FocnArM1Z0ZVo4MWJySlp4MzVmeHBUV3kwVG1WU2NQOVM2Tis0T2pmS3Vnem95NnpSckJZRWZ1aHBiRzFrNzdGQ0JvQjBCZnhiZkJWTkZSQmxjcmw2NFlWdnRVcGlIWDNEU2NzdmkwKytyM2FSemVXczFoMVpFcDlNMTR6Vmhob3JGQnBPdjU5b20wTkV2dUg4a3V0SUUyd0E3QjZzb1FSYVdTcVdhUStCaDFIM3R2ZEU0enJ0WmVUN3FnTnJPVG9kUm8rK0RCVGphdG9YU1pZN29uNDh5WXM5M1kyY3JrQkZ2bzMxaHJ4T1FzWm8rei91bXAvRk1QOFVTUDFNSXg1R2ozL1IzcjlQYk5kaVFTNUE0UjhYZjBQbDdkOXFzOUhkSVYwNHFFR2FlU3B1eFhTaDNOQ3UrNFB4MnBUUmVUQ3NWQTYwQ3dGNi9lU3pHaFhNenVrbTRodjc2bGNjZ1hsTDRweStSTStEVytqbG1JQW9BU3hJRzlXRC9IcTZDcXhLSklQQjNEMGJUOVNta1IvMnIybmVYaHVTVUxYcFdzQ0wwbi9lVG5UNXdGQkg2NURML0dxNkFsYkVYQ3hFMkpZMnhmOWFNNTVkblNPWVEwbEpKRzlVWlZSbVBHWDlwOGthNmp0QWduRklyZHVQaFR0RUc4aU1UY2dtamFCcXE4RDJrMTZFTVpXc0ZPc0YyZE5hRlpkeXFxVUtSTEtZV2kzekRnN3lVYzlCa0gybnZSK3FDclUvVDRoVnhNWTlOWDg3RDN0SXY5ZmJRQkxkVTVQRWd6aWVnZEQ5N0hjaVhDZ3lUdmVkY0hhQU9hd0ZwZEQxc21RazdkS2ZMYkkvUCt3ancvc3VBZm12Y0Z4b1FvVHhiVjhRTzlUMDRGdDlaczkxSlBkMzkrcWFlN2o1d3RmeUVMNkRPMHNWWGJkRlhHYXN4VVhJdlczZWRUOVpjelNzbzlGYXdZRk04bWRWaHIvK05xbjFyRGIyYnRnZTBDdHgvL1E0UzJqWXI5cWR1eHA0OW4wQVkwVjNGa290a2RiaG9VMW1MQWJOalhiSEVWN1NtMFB1ZFAxZlhVWmhMU0dpRDVOM0lablVNYndEM1lieDVzTjZUYmJEV2IxenZuekIybUxPdExlV1BCdUgvUUh5eTBCbldDZysyTXRxWERIZU9xc0llMWU0S01oYk5iMHQ3Mm5OdGw4K2d0QWJ1TjFUcVQva0NQbStTY2xNdG9GcC9hOWRlb3FHTXlXS2c0UTVXLzNzaUdGU2plMzFCMDVmYWRWWjJMVTYxT3RhVkIweHhTWlFKTmxrYWtqZGU4OEVKYStsU3J0ZG5xYTBTNmlad2RrOHZvRjJnZHpIdG43NmxmdDIyeGIrd3FjOERhNys4dGtxYmttVlIxaXhxN0RrV2wyem96a1F5YWxTd0ZacnMzSndEUWgyZ2RHZ0VFU3RBWmpTWWhTZzVFei9jWFhRcWxRcUZ4Nlg2M0pHMmlkZWtUWm9oeERicVFXYkpzdmRzSGdHK2lkWEE4OE83ZUU4VlFXek1uVFoxZ2lzMElJVVhUdnVabmh6UVlJNFhhMG54aDROOFgxSlYvclUybjBicjBrYlBINmV4eElsdlZrd1hWTXdNdTF3QWpmUUZJdmcyQS9tR0xCMGJIQ2FidFVLSkFtNWp0K1phbS9UOCtNT3lyVmRPS3ByYW1xWW5WSXlQK1drMjlvdG1wbTBmNDdpa2paOUI3RGFmKzYvTW5qRUdqMFc5NkVnREo3OGdoOURGYUJ3c0FYWmxSQ0svaWZZeW9zYksrVFczV2F0MDVzM2FpeU5iVVVncU5XL3M3UmVramMyTGc3Mms2WHBmaUdmU0o5QXRIaVdHS1RxVFovRHhVOGhPdU1QamtNdm9Sdmd3YXdwYkp5ZjZXZ1cyVjczZjdCaGNqZkovTE83alF5ZVhEVm4rd3NxcGlSOUlQL2RFei9WMUgwdnV2bnUxTDlUeCtxU2MvMC92NHBaN3VHVUFrZC9Rc1BnOE5BSUpJSnAyb0tGQUNiV244LzR1UDEwK0ppYWVlVjJYUkhWN2wzSHduU3pCL0FZQytqeStUOXhneFRXMFhNTGRiM0xTRHJxOWR2RElmRWlKdE9TZm5uK2tZbi9XTlB6T0I5S3JnMk5uRER3WDlTWWU5Zy9VKzFCT1pYMXdhNkNabi9yZGNSai9FbDhIelFPMHg0cTRMMGR5TzJ4b0lmS1h5dTdtak5zRlU2T3labVR5cUdqbkE4WUkxYitVbTVrWm5oZ3FSUk9xRUtoZndPTU5EY2FHN3k1dXkrYUt0SmlFejJwMDZhRkJvQnZqVVE1MkVYMUlrYS9nODFKTloxY0dJRGhFUjdJeGJFTW04clZUU2FHaUFrWDVXaCtZblJ5ZFVFNUw4TjZ4U1N5djBIdjIxTUhwVldrcW4vOHFhYzdTR1c4aDlJUUM1akQ3QTU2R3RHc2N1QUoyRFp1aHRucFRLdDNMelZ0NllpL2tHL0ptdzNkL21HRVh0alQ4TGEzem1nWVg4WTZwTXdPc0krMHBDT3Rtc3NhQkE5MXUxcXFtSjRwZkpFSWhCa012b0hyNE1UZUFIRVBYVlVaVDZLcDFzZVo5eUwralpCTThtR1lFM2o3alFpZWhvZTJEMDBXeWtWeDkySnZtWmpOb3g2ZWlmRWhkdTlVNkZDaDR4NXd3MW1ENktIY29jZnYzcDdzNDJiMWYrN0NUcm1oMU9ueVE2Z0JNQXVBYWZyL1RpTkJZZG9vTldZL3FNdGZEbE1lbVdHbDJwUDNJNmJ6cHo4MXVqM2Z6Y1d6OTRGQUFvY01obDlHTjhHZXpRRHZFZFJVZWpZbVRYWXdrMXRNR0dTYks2SFZBR3ZaSGE0cEhsaUhzWjd3Um5ZdTA5WEtzdFBNTjdCNE45b3Q3VG1qeGtkU2RqUG45ZjJ1Yktlcng1anU4ZVZMa0dZNTJGaUViUm11REVrcTh0eDJlbjdZcEdiOHpaTlJGQVIxc0tmQ2ljaVBBSjZUdldtTWN0ZUEydFF6RnhlODV1bHN2bzVnN0h1Z3JIWWpTODNSSjFPOVVlM1JtN2RySlg0NitHK1paUkJpVjRkOUxWSE83Vmg5dlMvSFNtMFRIaDZKc1M1eFBpQ0dFZGZXdUxYeFhoV3JKM09BaTk0MjVtZGpoeklpc2V6aHo2eHRQZEpBL3lQWGdIMVNNeitaWVVSWUZtVkI4MDN0bVp2Umo0RU45QnBxMDlCODAwNEdzTkgwYWpsYjJjUElwbThBZlFCR0RhcHRta0pFNWhOUDIvRm9kNHZCQTRlYXBPcjc2V2ZYMTgrWWZmblRPL0lQM0gxNExIRmxsU2o3ZmxVZmgwKzEwdXFpV3pNUGtBSTVlQ0FpZS9WS2R0NHNrUjF5d3ZJTWNmaEk0dHNMcnMxOGVYYjMySHZQdVg4aUw2T3Y0QnlZbEdBaHBBMTJOUzZTcDE3RGV2a3B3eG1WOHEydDFISmhxQmZIQlhmZ0l0aUpXbVYva3hJa1ByQkpGaGN5T040OEZSOVdSQzZEcVhFTHBHMU9QQk1mVlVOcHc3bngyN0VMeXdKcjRpM3JoeDQ0YjRpcmkydG9ZVXJ3Q0FMRU5LTHVQUDhGWGdJQVpCcEFZTzRtZy9BTkFRUTlkSUdvQ2dBeDVCdDdDUCtKNFlZU0pDUkRBSUJzWnc1OCsvbmZ6MnRVZHV4dDk5TjM1emU2YUFOYlMrOHkxdlAxUTZqTllyelF4QlB4NkM2L2c2T1VOWEVjRldiWi9SMlJpVDNzcmdJWlBSN0dneG10dUkxOGhsbEVVdlFSUFkvL2VzVmUza2w3dHlMYUdlZHJMbXVWYS9yYm5OWFZsVk03blF3Vkp3SmhlY0t3VjVkM3JRRlV4dXJTUVhPU0NYVVMrK3VzUDdQNks3WWFsVmhmOXNjeElBL2djQUFQLy9Bd0FQS05IQUFBQUFBUUFBQUFFWVVXUE5tVmRmRHp6MUFBRUQ2QUFBQUFEWVhhRE1BQUFBQU4xbUx6Zit2ZjdkQ0IwRHlRQUNBQU1BQWdBQUFBQUFBQUFCQUFBRDJQN3ZBQUFJUVA2OS9id0lIUVBvQU1MLzBRQUFBQUFBQUFBQUFBQUFPbmljQk1DeExrTnhGTWZ4NysvY0VXa1RRNnZMaWZ6ZDNrUkpKQmFOR2d4WWpJM05hTEJidkliM01GbU14U0tSbUxwSUpJNEg2Rm9pVFkrUDNiREZLMmlaYjlabnFBK0tuVE5rUWRFN3haNG9kc3ZJK2hUOXNhb2xsN1pCWTExY0Q5VFdvZEUzdFhvTWJCM1pDczRNMXlmT0x6dVY0N2FHVzBWam5aenJBdGRkTG5UQ3lOb2NhTUtodlhDcSs1eHFrczhLdGhYMEZEbFg1SStDbGdJVTdDdTRWckNwb0swQnBSSkZoV1BWT2RVNEgvVkZ0K3B3cEdDUEdRNmM2WW9XNDl6OUJ3QUEvLzhEQUM3U09Kd0FBQUFBQUFBdUFDNEFVZ0NFQUpvQTBBRGVBTzRCSEFGT0FYSUJzZ0hHQWY0Q05nSmtBcHdDMWdMK0EwWURjQU44QTVZRHVBUDZCQ1FFVWdTTUJLb0U1Z1VVQlVBRlhnV1lCY1FGOUFZbUJqNEdhQWFrQnN3SEFBZENCMXdIc2dmMkNBUUlFZ2d3Q0U0SVhnaVFDS0lJdGdqRUNOb0pDZ2thQUFBQUFRQUFBRG9BakFBTUFHWUFCd0FCQUFBQUFBQUFBQUFBQUFBQUFBUUFBM2ljbkpUZGJocFhGSVUvWXFCTi95NHFLM0p1ckhPWlNzN2dSbkdVeEZmak9sWkdSWkF5cEQ5U1ZXbUFNU0JnWnNRTU9NNFQ5THB2MGJmSVZSK2pUMUgxdXRxYkRXRWlxMVpRRkdzTlovK3NzL2JhQjlqblgvYW9WTzhDZjlXWGhpc2MxbjgyZkljdjZrM0RlNXpWUHpOYzVhajJ0K0VhZzlwYnczVWUxRHFHUCtGZDlRL0RuL0s0K3B2aHV4eFVMd3gvenFQcXZ1RXY5eHovR1A2S3g3eGI0UW84NVhmREZRN0lETjlobjE4TjczRVBxMW1wY285and6Vys1dEJ3blVPZ3k1aUNLV01TaGpndUdUTmt3WnlZbkpDWU9XTXVpUm5nQ1BDWlV1aXZDWkVpeC9ER1h5TkNDdVpFV25GRWdXTkt5SlNJbkpGVmZLdFpLYSswby9TWks1SnVQZ1VqSW5xYU1TRWl3WkV5SkNVaFpxSjFDZ295bnRPZ1FVNWYrV1lVNUhqa2pKbmlrVEpuU0lNMkZ6VHBNbUpNanVOQ0t3bXprSlJMQ3E2SXRMK3pDRkdtVDB4Q2Jxd1dKQXlVcDFOK3NXWUhOSEcweVRSMnUzS3pWT0VJeDQrYUxkd2t4dkV0bnY1M1c4ektmZGRzSXBhcXAyallZNm84cjNTQ0kxVmMrdnI4b0xqZ09XNG5mY3BNYnRkb29PeGsxbU42TEhUK01qL0pFeVlKemgzZ0U2cURRbmNmeDVsK0I0U3F5RThFZEhsSm05ZDA5ZHVuUXdlZkZsMENYbWh1bXc2TzcyalQ0bHd6QXNXcnN3dDFUSXRmY0h4UG9ERlNPelo5UkhQNWVrTm03aGJ1NGd5NXg0eE10MEJtTFBjWDU4YzdUVmgyS0MyNUkxZFg5SFdQSkZMMlFGU1JQWXNZbWlzeWRjVk10Vng3SXpmOUJ1WUlPUzEwdHUvUFpSdVd0bnZyTGI0bTFSMTJMSXlUVEc3RjZMYXBlaDk0NWtyL2VVUU1TT2xwUkorVUdRMEtydlZ1cjRoWU1NVnhyajUrcVZ0UzRHOXlwTSsxdWlSbXBnd0NFcTB6SjlPL2tma21OTzc5a3UrZHZTV3llVFBkMGNubVZydDBrY3JKMW94ZXEzcnJzOUJVanJjbTBMQ3BwcFlqRTViS3E1dUs5eVhhSy9FUDFmMjV2bTRwRHdtMHJreXlmK01yY013elRqaGxwRjJrZXNKeWN5YXZoRVNjcWdJVFlvMlNOL09OYXZVSWp4TThubkRDQ2M5NDhvR1dhemJPK0xnU24rMytQdWVjMGViMDF0dXNZdHVjOGFKVTdmODcvNmxzai9VK2pvZWJyNmM3VC9QQlI3ajJHNDVLNzJaSFh3UFpvS1ZWZTc4ZExTSm13c1VkYkd2aDd1UDlCd0FBLy84REFIS2hVVUFBQUFNQUFQLzFBQUQvemdBeUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQT0iKTsKfV1dPjwvc3R5bGU+PHN0eWxlIHR5cGU9InRleHQvY3NzIj48IVtDREFUQVsuc2hhcGUgewogIHNoYXBlLXJlbmRlcmluZzogZ2VvbWV0cmljUHJlY2lzaW9uOwogIHN0cm9rZS1saW5lam9pbjogcm91bmQ7Cn0KLmNvbm5lY3Rpb24gewogIHN0cm9rZS1saW5lY2FwOiByb3VuZDsKICBzdHJva2UtbGluZWpvaW46IHJvdW5kOwp9Ci5ibGVuZCB7CiAgbWl4LWJsZW5kLW1vZGU6IG11bHRpcGx5OwogIG9wYWNpdHk6IDAuNTsKfQoKCQkuZDItMTIwMjExOTU1NSAuZmlsbC1OMXtmaWxsOiNDREQ2RjQ7fQoJCS5kMi0xMjAyMTE5NTU1IC5maWxsLU4ye2ZpbGw6I0JBQzJERTt9CgkJLmQyLTEyMDIxMTk1NTUgLmZpbGwtTjV7ZmlsbDojNDU0NzVBO30KCQkuZDItMTIwMjExOTU1NSAuZmlsbC1ON3tmaWxsOiMxRTFFMkU7fQoJCS5kMi0xMjAyMTE5NTU1IC5maWxsLUIxe2ZpbGw6I0NCQTZmNzt9CgkJLmQyLTEyMDIxMTk1NTUgLmZpbGwtQjR7ZmlsbDojNTg1QjcwO30KCQkuZDItMTIwMjExOTU1NSAuZmlsbC1CNXtmaWxsOiM0NTQ3NUE7fQoJCS5kMi0xMjAyMTE5NTU1IC5maWxsLUI2e2ZpbGw6IzMxMzI0NDt9CgkJLmQyLTEyMDIxMTk1NTUgLnN0cm9rZS1CMXtzdHJva2U6I0NCQTZmNzt9CgkJLmQyLTEyMDIxMTk1NTUgLnN0cm9rZS1CMntzdHJva2U6I0NCQTZmNzt9LmFwcGVuZGl4IHRleHQudGV4dHtmaWxsOiNDREQ2RjR9Lm1key0tY29sb3ItZmctZGVmYXVsdDojQ0RENkY0Oy0tY29sb3ItZmctbXV0ZWQ6I0JBQzJERTstLWNvbG9yLWZnLXN1YnRsZTojQTZBREM4Oy0tY29sb3ItY2FudmFzLWRlZmF1bHQ6IzFFMUUyRTstLWNvbG9yLWNhbnZhcy1zdWJ0bGU6IzMxMzI0NDstLWNvbG9yLWJvcmRlci1kZWZhdWx0OiNDQkE2Zjc7LS1jb2xvci1ib3JkZXItbXV0ZWQ6I0NCQTZmNzstLWNvbG9yLW5ldXRyYWwtbXV0ZWQ6IzMxMzI0NDstLWNvbG9yLWFjY2VudC1mZzojQ0JBNmY3Oy0tY29sb3ItYWNjZW50LWVtcGhhc2lzOiNDQkE2Zjc7LS1jb2xvci1hdHRlbnRpb24tc3VidGxlOiNCQUMyREU7LS1jb2xvci1kYW5nZXItZmc6cmVkO30ubGlnaHQtY29kZXtkaXNwbGF5OiBub25lfS5kYXJrLWNvZGV7ZGlzcGxheTogYmxvY2t9XV0+PC9zdHlsZT48ZyBjbGFzcz0iWjI5aGJBPT0iPjxnIGNsYXNzPSJzaGFwZSIgPjxlbGxpcHNlIHJ4PSIzMDEuNSIgcnk9IjMwMS41IiBjeD0iMzAxLjUiIGN5PSIxNTQ4LjUiIHN0cm9rZT0iI0NCQTZmNyIgZmlsbD0iI2U2YjQyMiIgY2xhc3M9InNoYXBlIHN0cm9rZS1CMSIgc3R5bGU9InN0cm9rZS13aWR0aDoyOyIgLz48L2c+PHRleHQgeD0iMzAxLjUiIHk9IjE1NTQiIGZpbGw9IiMxMTEiIGNsYXNzPSJ0ZXh0LWJvbGQiIHN0eWxlPSJ0ZXh0LWFuY2hvcjptaWRkbGU7Zm9udC1zaXplOjE2cHgiPlN1cGVyYiBjYWxsLWluc2lnaHRzIGJhY2tsb2cgYnVybmVkIGRvd24g4oCUIDIwMjYtMTItMTE8L3RleHQ+PC9nPjxnIGNsYXNzPSJjREE9Ij48ZyBjbGFzcz0ic2hhcGUiID48cmVjdCB4PSI3NjMiIHk9IjE1MTUiIHdpZHRoPSIyOTAiIGhlaWdodD0iNjYiIHN0cm9rZT0iI0NCQTZmNyIgZmlsbD0iIzMxMzI0NCIgY2xhc3M9IiBzdHJva2UtQjEgZmlsbC1CNiIgc3R5bGU9InN0cm9rZS13aWR0aDo0OyIgLz48L2c+PHRleHQgeD0iOTA4IiB5PSIxNTUzLjUiIGZpbGw9IiNDREQ2RjQiIGNsYXNzPSJ0ZXh0LWJvbGQgZmlsbC1OMSIgc3R5bGU9InRleHQtYW5jaG9yOm1pZGRsZTtmb250LXNpemU6MTZweCI+UDAwIGJ1aWxkIHRydXRoIChkZXZTaGVsbCArIGhhc2hlcyk8L3RleHQ+PC9nPjxnIGNsYXNzPSJjREU9Ij48ZyBjbGFzcz0ic2hhcGUiID48cmVjdCB4PSIxMjEzIiB5PSIxNTE1IiB3aWR0aD0iMjY4IiBoZWlnaHQ9IjY2IiBzdHJva2U9IiNDQkE2ZjciIGZpbGw9IiMzMTMyNDQiIGNsYXNzPSIgc3Ryb2tlLUIxIGZpbGwtQjYiIHN0eWxlPSJzdHJva2Utd2lkdGg6MjsiIC8+PC9nPjx0ZXh0IHg9IjEzNDciIHk9IjE1NTMuNSIgZmlsbD0iI0NERDZGNCIgY2xhc3M9InRleHQtYm9sZCBmaWxsLU4xIiBzdHlsZT0idGV4dC1hbmNob3I6bWlkZGxlO2ZvbnQtc2l6ZToxNnB4Ij5QMDEgc2VjdXJpdHkgZ2F0ZSBHTy0yMDI2LTY4NTk8L3RleHQ+PC9nPjxnIGNsYXNzPSJjREk9Ij48ZyBjbGFzcz0ic2hhcGUiID48cmVjdCB4PSIxNjQxIiB5PSIxNTE1IiB3aWR0aD0iMjQyIiBoZWlnaHQ9IjY2IiBzdHJva2U9IiNDQkE2ZjciIGZpbGw9IiMzMTMyNDQiIGNsYXNzPSIgc3Ryb2tlLUIxIGZpbGwtQjYiIHN0eWxlPSJzdHJva2Utd2lkdGg6MjsiIC8+PC9nPjx0ZXh0IHg9IjE3NjIiIHk9IjE1NTMuNSIgZmlsbD0iI0NERDZGNCIgY2xhc3M9InRleHQtYm9sZCBmaWxsLU4xIiBzdHlsZT0idGV4dC1hbmNob3I6bWlkZGxlO2ZvbnQtc2l6ZToxNnB4Ij5QMDIgYmFja2xvZyB0cnV0aCArIHJlY2VpcHRzPC90ZXh0PjwvZz48ZyBjbGFzcz0iY0RNPSI+PGcgY2xhc3M9InNoYXBlIiA+PHJlY3QgeD0iMjA0MyIgeT0iMTU2MSIgd2lkdGg9IjIyMyIgaGVpZ2h0PSI2NiIgc3Ryb2tlPSIjQ0JBNmY3IiBmaWxsPSIjMzEzMjQ0IiBjbGFzcz0iIHN0cm9rZS1CMSBmaWxsLUI2IiBzdHlsZT0ic3Ryb2tlLXdpZHRoOjI7IiAvPjwvZz48dGV4dCB4PSIyMTU0LjUiIHk9IjE1OTkuNSIgZmlsbD0iI0NERDZGNCIgY2xhc3M9InRleHQtYm9sZCBmaWxsLU4xIiBzdHlsZT0idGV4dC1hbmNob3I6bWlkZGxlO2ZvbnQtc2l6ZToxNnB4Ij5QMDMgb3duZXIgZGVjaXNpb24gc2hlZXQ8L3RleHQ+PC9nPjxnIGNsYXNzPSJkRFE9Ij48ZyBjbGFzcz0ic2hhcGUiID48cmVjdCB4PSIyNTM4IiB5PSIyMzMwIiB3aWR0aD0iMjU0IiBoZWlnaHQ9IjM3OCIgc3Ryb2tlPSIjQ0JBNmY3IiBmaWxsPSIjNTg1QjcwIiBjbGFzcz0iIHN0cm9rZS1CMSBmaWxsLUI0IiBzdHlsZT0ic3Ryb2tlLXdpZHRoOjI7IiAvPjwvZz48dGV4dCB4PSIyNjY1IiB5PSIyMzE3IiBmaWxsPSIjQ0RENkY0IiBjbGFzcz0idGV4dCBmaWxsLU4xIiBzdHlsZT0idGV4dC1hbmNob3I6bWlkZGxlO2ZvbnQtc2l6ZToyOHB4Ij50NDwvdGV4dD48L2c+PGcgY2xhc3M9ImRETT0iPjxnIGNsYXNzPSJzaGFwZSIgPjxyZWN0IHg9IjI1NTIiIHk9IjE2MTQiIHdpZHRoPSIyMjciIGhlaWdodD0iNjMwIiBzdHJva2U9IiNDQkE2ZjciIGZpbGw9IiM1ODVCNzAiIGNsYXNzPSIgc3Ryb2tlLUIxIGZpbGwtQjQiIHN0eWxlPSJzdHJva2Utd2lkdGg6MjsiIC8+PC9nPjx0ZXh0IHg9IjI2NjUuNSIgeT0iMTYwMSIgZmlsbD0iI0NERDZGNCIgY2xhc3M9InRleHQgZmlsbC1OMSIgc3R5bGU9InRleHQtYW5jaG9yOm1pZGRsZTtmb250LXNpemU6MjhweCI+dDM8L3RleHQ+PC9nPjxnIGNsYXNzPSJkREk9Ij48ZyBjbGFzcz0ic2hhcGUiID48cmVjdCB4PSIyNTM0IiB5PSI4OTgiIHdpZHRoPSIyNjMiIGhlaWdodD0iNjMwIiBzdHJva2U9IiNDQkE2ZjciIGZpbGw9IiM1ODVCNzAiIGNsYXNzPSIgc3Ryb2tlLUIxIGZpbGwtQjQiIHN0eWxlPSJzdHJva2Utd2lkdGg6MjsiIC8+PC9nPjx0ZXh0IHg9IjI2NjUuNSIgeT0iODg1IiBmaWxsPSIjQ0RENkY0IiBjbGFzcz0idGV4dCBmaWxsLU4xIiBzdHlsZT0idGV4dC1hbmNob3I6bWlkZGxlO2ZvbnQtc2l6ZToyOHB4Ij50MjwvdGV4dD48L2c+PGcgY2xhc3M9ImRERT0iPjxnIGNsYXNzPSJzaGFwZSIgPjxyZWN0IHg9IjI1MDYiIHk9IjU2IiB3aWR0aD0iMzE4IiBoZWlnaHQ9Ijc1NiIgc3Ryb2tlPSIjQ0JBNmY3IiBmaWxsPSIjNTg1QjcwIiBjbGFzcz0iIHN0cm9rZS1CMSBmaWxsLUI0IiBzdHlsZT0ic3Ryb2tlLXdpZHRoOjI7IiAvPjwvZz48dGV4dCB4PSIyNjY1IiB5PSI0MyIgZmlsbD0iI0NERDZGNCIgY2xhc3M9InRleHQgZmlsbC1OMSIgc3R5bGU9InRleHQtYW5jaG9yOm1pZGRsZTtmb250LXNpemU6MjhweCI+dDE8L3RleHQ+PC9nPjxnIGNsYXNzPSJaRzl1WlE9PSI+PGcgY2xhc3M9InNoYXBlIiA+PHBhdGggZD0iTSAzMjcyIDE1NjAgTCAzMTU0IDE1OTQgTCAzMjcyIDE2MjkgTCAzNTA5IDE2MjkgTCAzNjI3IDE1OTQgTCAzNTA5IDE1NjAgWiIgc3Ryb2tlPSIjQ0JBNmY3IiBmaWxsPSIjNDU0NzVBIiBjbGFzcz0iIHN0cm9rZS1CMSBmaWxsLU41IiBzdHlsZT0ic3Ryb2tlLXdpZHRoOjI7IiAvPjwvZz48dGV4dCB4PSIzMzkwLjUiIHk9IjE2MDAiIGZpbGw9IiNDREQ2RjQiIGNsYXNzPSJ0ZXh0LWJvbGQgZmlsbC1OMSIgc3R5bGU9InRleHQtYW5jaG9yOm1pZGRsZTtmb250LXNpemU6MTZweCI+R2F0ZSByZWNlaXB0IChTT0xPIGJ1aWxkZmxvdyArIHZlcmlmeS1hbGwpPC90ZXh0PjwvZz48ZyBjbGFzcz0iZERRdWNESXciPjxnIGNsYXNzPSJzaGFwZSIgPjxyZWN0IHg9IjI1NzUiIHk9IjIzNjAiIHdpZHRoPSIxODAiIGhlaWdodD0iNjYiIHN0cm9rZT0iI0NCQTZmNyIgZmlsbD0iIzQ1NDc1QSIgY2xhc3M9IiBzdHJva2UtQjEgZmlsbC1CNSIgc3R5bGU9InN0cm9rZS13aWR0aDoyOyIgLz48L2c+PHRleHQgeD0iMjY2NSIgeT0iMjM5OC41IiBmaWxsPSIjQ0RENkY0IiBjbGFzcz0idGV4dC1ib2xkIGZpbGwtTjEiIHN0eWxlPSJ0ZXh0LWFuY2hvcjptaWRkbGU7Zm9udC1zaXplOjE2cHgiPlAyMCBUZWxueXggMjAyNy0wMTwvdGV4dD48L2c+PGcgY2xhc3M9ImREUXVjREl4Ij48ZyBjbGFzcz0ic2hhcGUiID48cmVjdCB4PSIyNTY4IiB5PSIyNDg2IiB3aWR0aD0iMTk0IiBoZWlnaHQ9IjY2IiBzdHJva2U9IiNDQkE2ZjciIGZpbGw9IiM0NTQ3NUEiIGNsYXNzPSIgc3Ryb2tlLUIxIGZpbGwtQjUiIHN0eWxlPSJzdHJva2Utd2lkdGg6MjsiIC8+PC9nPjx0ZXh0IHg9IjI2NjUiIHk9IjI1MjQuNSIgZmlsbD0iI0NERDZGNCIgY2xhc3M9InRleHQtYm9sZCBmaWxsLU4xIiBzdHlsZT0idGV4dC1hbmNob3I6bWlkZGxlO2ZvbnQtc2l6ZToxNnB4Ij5QMjEgYWR2aXNvcnkgaHlnaWVuZTwvdGV4dD48L2c+PGcgY2xhc3M9ImREUXVjREl5Ij48ZyBjbGFzcz0ic2hhcGUiID48cmVjdCB4PSIyNTgzIiB5PSIyNjEyIiB3aWR0aD0iMTY0IiBoZWlnaHQ9IjY2IiBzdHJva2U9IiNDQkE2ZjciIGZpbGw9IiM0NTQ3NUEiIGNsYXNzPSIgc3Ryb2tlLUIxIGZpbGwtQjUiIHN0eWxlPSJzdHJva2Utd2lkdGg6MjsiIC8+PC9nPjx0ZXh0IHg9IjI2NjUiIHk9IjI2NTAuNSIgZmlsbD0iI0NERDZGNCIgY2xhc3M9InRleHQtYm9sZCBmaWxsLU4xIiBzdHlsZT0idGV4dC1hbmNob3I6bWlkZGxlO2ZvbnQtc2l6ZToxNnB4Ij5QMjIgY2F0YWxvZyBwdXNoPC90ZXh0PjwvZz48ZyBjbGFzcz0iZERNdWNERTEiPjxnIGNsYXNzPSJzaGFwZSIgPjxyZWN0IHg9IjI1ODQiIHk9IjE2NDQiIHdpZHRoPSIxNjMiIGhlaWdodD0iNjYiIHN0cm9rZT0iI0NCQTZmNyIgZmlsbD0iIzQ1NDc1QSIgY2xhc3M9IiBzdHJva2UtQjEgZmlsbC1CNSIgc3R5bGU9InN0cm9rZS13aWR0aDoyOyIgLz48L2c+PHRleHQgeD0iMjY2NS41IiB5PSIxNjgyLjUiIGZpbGw9IiNDREQ2RjQiIGNsYXNzPSJ0ZXh0LWJvbGQgZmlsbC1OMSIgc3R5bGU9InRleHQtYW5jaG9yOm1pZGRsZTtmb250LXNpemU6MTZweCI+UDE1IGRlcGxveSB3YXZlPC90ZXh0PjwvZz48ZyBjbGFzcz0iZERNdWNERTIiPjxnIGNsYXNzPSJzaGFwZSIgPjxyZWN0IHg9IjI1ODIiIHk9IjE3NzAiIHdpZHRoPSIxNjciIGhlaWdodD0iNjYiIHN0cm9rZT0iI0NCQTZmNyIgZmlsbD0iIzQ1NDc1QSIgY2xhc3M9IiBzdHJva2UtQjEgZmlsbC1CNSIgc3R5bGU9InN0cm9rZS13aWR0aDoyOyIgLz48L2c+PHRleHQgeD0iMjY2NS41IiB5PSIxODA4LjUiIGZpbGw9IiNDREQ2RjQiIGNsYXNzPSJ0ZXh0LWJvbGQgZmlsbC1OMSIgc3R5bGU9InRleHQtYW5jaG9yOm1pZGRsZTtmb250LXNpemU6MTZweCI+UDE2IGRlY2lzaW9uIHRhaWxzPC90ZXh0PjwvZz48ZyBjbGFzcz0iZERNdWNERTMiPjxnIGNsYXNzPSJzaGFwZSIgPjxyZWN0IHg9IjI2MDEiIHk9IjE4OTYiIHdpZHRoPSIxMjgiIGhlaWdodD0iNjYiIHN0cm9rZT0iI0NCQTZmNyIgZmlsbD0iIzQ1NDc1QSIgY2xhc3M9IiBzdHJva2UtQjEgZmlsbC1CNSIgc3R5bGU9InN0cm9rZS13aWR0aDoyOyIgLz48L2c+PHRleHQgeD0iMjY2NSIgeT0iMTkzNC41IiBmaWxsPSIjQ0RENkY0IiBjbGFzcz0idGV4dC1ib2xkIGZpbGwtTjEiIHN0eWxlPSJ0ZXh0LWFuY2hvcjptaWRkbGU7Zm9udC1zaXplOjE2cHgiPlAxNyBmb2xkLWluczwvdGV4dD48L2c+PGcgY2xhc3M9ImRETXVjREU0Ij48ZyBjbGFzcz0ic2hhcGUiID48cmVjdCB4PSIyNTkwIiB5PSIyMDIyIiB3aWR0aD0iMTUxIiBoZWlnaHQ9IjY2IiBzdHJva2U9IiNDQkE2ZjciIGZpbGw9IiM0NTQ3NUEiIGNsYXNzPSIgc3Ryb2tlLUIxIGZpbGwtQjUiIHN0eWxlPSJzdHJva2Utd2lkdGg6MjsiIC8+PC9nPjx0ZXh0IHg9IjI2NjUuNSIgeT0iMjA2MC41IiBmaWxsPSIjQ0RENkY0IiBjbGFzcz0idGV4dC1ib2xkIGZpbGwtTjEiIHN0eWxlPSJ0ZXh0LWFuY2hvcjptaWRkbGU7Zm9udC1zaXplOjE2cHgiPlAxOCB3YXRjaCBsYW5lPC90ZXh0PjwvZz48ZyBjbGFzcz0iZERNdWNERTUiPjxnIGNsYXNzPSJzaGFwZSIgPjxyZWN0IHg9IjI1OTQiIHk9IjIxNDgiIHdpZHRoPSIxNDMiIGhlaWdodD0iNjYiIHN0cm9rZT0iI0NCQTZmNyIgZmlsbD0iIzQ1NDc1QSIgY2xhc3M9IiBzdHJva2UtQjEgZmlsbC1CNSIgc3R5bGU9InN0cm9rZS13aWR0aDoyOyIgLz48L2c+PHRleHQgeD0iMjY2NS41IiB5PSIyMTg2LjUiIGZpbGw9IiNDREQ2RjQiIGNsYXNzPSJ0ZXh0LWJvbGQgZmlsbC1OMSIgc3R5bGU9InRleHQtYW5jaG9yOm1pZGRsZTtmb250LXNpemU6MTZweCI+UDE5IFNjYW5QYWdlPC90ZXh0PjwvZz48ZyBjbGFzcz0iZERJdWNERXciPjxnIGNsYXNzPSJzaGFwZSIgPjxyZWN0IHg9IjI1OTIiIHk9IjkyOCIgd2lkdGg9IjE0NyIgaGVpZ2h0PSI2NiIgc3Ryb2tlPSIjQ0JBNmY3IiBmaWxsPSIjNDU0NzVBIiBjbGFzcz0iIHN0cm9rZS1CMSBmaWxsLUI1IiBzdHlsZT0ic3Ryb2tlLXdpZHRoOjI7IiAvPjwvZz48dGV4dCB4PSIyNjY1LjUiIHk9Ijk2Ni41IiBmaWxsPSIjQ0RENkY0IiBjbGFzcz0idGV4dC1ib2xkIGZpbGwtTjEiIHN0eWxlPSJ0ZXh0LWFuY2hvcjptaWRkbGU7Zm9udC1zaXplOjE2cHgiPlAxMCBkb2NzIHRydXRoPC90ZXh0PjwvZz48ZyBjbGFzcz0iZERJdWNERXgiPjxnIGNsYXNzPSJzaGFwZSIgPjxyZWN0IHg9IjI1ODEiIHk9IjEwNTQiIHdpZHRoPSIxNjgiIGhlaWdodD0iNjYiIHN0cm9rZT0iI0NCQTZmNyIgZmlsbD0iIzQ1NDc1QSIgY2xhc3M9IiBzdHJva2UtQjEgZmlsbC1CNSIgc3R5bGU9InN0cm9rZS13aWR0aDoyOyIgLz48L2c+PHRleHQgeD0iMjY2NSIgeT0iMTA5Mi41IiBmaWxsPSIjQ0RENkY0IiBjbGFzcz0idGV4dC1ib2xkIGZpbGwtTjEiIHN0eWxlPSJ0ZXh0LWFuY2hvcjptaWRkbGU7Zm9udC1zaXplOjE2cHgiPlAxMSBkZXBsb3kgZHJhZnRzPC90ZXh0PjwvZz48ZyBjbGFzcz0iZERJdWNERXkiPjxnIGNsYXNzPSJzaGFwZSIgPjxyZWN0IHg9IjI1NjQiIHk9IjExODAiIHdpZHRoPSIyMDMiIGhlaWdodD0iNjYiIHN0cm9rZT0iI0NCQTZmNyIgZmlsbD0iIzQ1NDc1QSIgY2xhc3M9IiBzdHJva2UtQjEgZmlsbC1CNSIgc3R5bGU9InN0cm9rZS13aWR0aDoyOyIgLz48L2c+PHRleHQgeD0iMjY2NS41IiB5PSIxMjE4LjUiIGZpbGw9IiNDREQ2RjQiIGNsYXNzPSJ0ZXh0LWJvbGQgZmlsbC1OMSIgc3R5bGU9InRleHQtYW5jaG9yOm1pZGRsZTtmb250LXNpemU6MTZweCI+UDEyIHVwc3RyZWFtIHBpcGVsaW5lPC90ZXh0PjwvZz48ZyBjbGFzcz0iZERJdWNERXoiPjxnIGNsYXNzPSJzaGFwZSIgPjxyZWN0IHg9IjI1NzEiIHk9IjEzMDYiIHdpZHRoPSIxODgiIGhlaWdodD0iNjYiIHN0cm9rZT0iI0NCQTZmNyIgZmlsbD0iIzQ1NDc1QSIgY2xhc3M9IiBzdHJva2UtQjEgZmlsbC1CNSIgc3R5bGU9InN0cm9rZS13aWR0aDoyOyIgLz48L2c+PHRleHQgeD0iMjY2NSIgeT0iMTM0NC41IiBmaWxsPSIjQ0RENkY0IiBjbGFzcz0idGV4dC1ib2xkIGZpbGwtTjEiIHN0eWxlPSJ0ZXh0LWFuY2hvcjptaWRkbGU7Zm9udC1zaXplOjE2cHgiPlAxMyBBUEkvY29uc3QgcG9saXNoPC90ZXh0PjwvZz48ZyBjbGFzcz0iZERJdWNERTAiPjxnIGNsYXNzPSJzaGFwZSIgPjxyZWN0IHg9IjI1NzciIHk9IjE0MzIiIHdpZHRoPSIxNzYiIGhlaWdodD0iNjYiIHN0cm9rZT0iI0NCQTZmNyIgZmlsbD0iIzQ1NDc1QSIgY2xhc3M9IiBzdHJva2UtQjEgZmlsbC1CNSIgc3R5bGU9InN0cm9rZS13aWR0aDoyOyIgLz48L2c+PHRleHQgeD0iMjY2NSIgeT0iMTQ3MC41IiBmaWxsPSIjQ0RENkY0IiBjbGFzcz0idGV4dC1ib2xkIGZpbGwtTjEiIHN0eWxlPSJ0ZXh0LWFuY2hvcjptaWRkbGU7Zm9udC1zaXplOjE2cHgiPlAxNCBhcHBseSBhbnN3ZXJzPC90ZXh0PjwvZz48ZyBjbGFzcz0iZERFdWNEUT0iPjxnIGNsYXNzPSJzaGFwZSIgPjxyZWN0IHg9IjI1MzYiIHk9Ijg2IiB3aWR0aD0iMjU4IiBoZWlnaHQ9IjY2IiBzdHJva2U9IiNDQkE2ZjciIGZpbGw9IiM0NTQ3NUEiIGNsYXNzPSIgc3Ryb2tlLUIxIGZpbGwtQjUiIHN0eWxlPSJzdHJva2Utd2lkdGg6MjsiIC8+PC9nPjx0ZXh0IHg9IjI2NjUiIHk9IjEyNC41IiBmaWxsPSIjQ0RENkY0IiBjbGFzcz0idGV4dC1ib2xkIGZpbGwtTjEiIHN0eWxlPSJ0ZXh0LWFuY2hvcjptaWRkbGU7Zm9udC1zaXplOjE2cHgiPlAwNCBpZGVudGl0eSBiYWNrdXAgaW5zdXJhbmNlPC90ZXh0PjwvZz48ZyBjbGFzcz0iZERFdWNEVT0iPjxnIGNsYXNzPSJzaGFwZSIgPjxyZWN0IHg9IjI1OTQiIHk9IjIxMiIgd2lkdGg9IjE0MyIgaGVpZ2h0PSI2NiIgc3Ryb2tlPSIjQ0JBNmY3IiBmaWxsPSIjNDU0NzVBIiBjbGFzcz0iIHN0cm9rZS1CMSBmaWxsLUI1IiBzdHlsZT0ic3Ryb2tlLXdpZHRoOjI7IiAvPjwvZz48dGV4dCB4PSIyNjY1LjUiIHk9IjI1MC41IiBmaWxsPSIjQ0RENkY0IiBjbGFzcz0idGV4dC1ib2xkIGZpbGwtTjEiIHN0eWxlPSJ0ZXh0LWFuY2hvcjptaWRkbGU7Zm9udC1zaXplOjE2cHgiPlAwNSBDTEkgZXJyb3JzPC90ZXh0PjwvZz48ZyBjbGFzcz0iZERFdWNEWT0iPjxnIGNsYXNzPSJzaGFwZSIgPjxyZWN0IHg9IjI1ODQiIHk9IjMzOCIgd2lkdGg9IjE2MyIgaGVpZ2h0PSI2NiIgc3Ryb2tlPSIjQ0JBNmY3IiBmaWxsPSIjNDU0NzVBIiBjbGFzcz0iIHN0cm9rZS1CMSBmaWxsLUI1IiBzdHlsZT0ic3Ryb2tlLXdpZHRoOjI7IiAvPjwvZz48dGV4dCB4PSIyNjY1LjUiIHk9IjM3Ni41IiBmaWxsPSIjQ0RENkY0IiBjbGFzcz0idGV4dC1ib2xkIGZpbGwtTjEiIHN0eWxlPSJ0ZXh0LWFuY2hvcjptaWRkbGU7Zm9udC1zaXplOjE2cHgiPlAwNiBzdGFtcCBjaHVybjwvdGV4dD48L2c+PGcgY2xhc3M9ImRERXVjRGM9Ij48ZyBjbGFzcz0ic2hhcGUiID48cmVjdCB4PSIyNTYwIiB5PSI0NjQiIHdpZHRoPSIyMTAiIGhlaWdodD0iNjYiIHN0cm9rZT0iI0NCQTZmNyIgZmlsbD0iIzQ1NDc1QSIgY2xhc3M9IiBzdHJva2UtQjEgZmlsbC1CNSIgc3R5bGU9InN0cm9rZS13aWR0aDoyOyIgLz48L2c+PHRleHQgeD0iMjY2NSIgeT0iNTAyLjUiIGZpbGw9IiNDREQ2RjQiIGNsYXNzPSJ0ZXh0LWJvbGQgZmlsbC1OMSIgc3R5bGU9InRleHQtYW5jaG9yOm1pZGRsZTtmb250LXNpemU6MTZweCI+UDA3IEZNIzExICsgZGVlcGVuaW5nPC90ZXh0PjwvZz48ZyBjbGFzcz0iZERFdWNEZz0iPjxnIGNsYXNzPSJzaGFwZSIgPjxyZWN0IHg9IjI1OTAiIHk9IjU5MCIgd2lkdGg9IjE1MCIgaGVpZ2h0PSI2NiIgc3Ryb2tlPSIjQ0JBNmY3IiBmaWxsPSIjNDU0NzVBIiBjbGFzcz0iIHN0cm9rZS1CMSBmaWxsLUI1IiBzdHlsZT0ic3Ryb2tlLXdpZHRoOjI7IiAvPjwvZz48dGV4dCB4PSIyNjY1IiB5PSI2MjguNSIgZmlsbD0iI0NERDZGNCIgY2xhc3M9InRleHQtYm9sZCBmaWxsLU4xIiBzdHlsZT0idGV4dC1hbmNob3I6bWlkZGxlO2ZvbnQtc2l6ZToxNnB4Ij5QMDggUEMtMiB1bmlvbjwvdGV4dD48L2c+PGcgY2xhc3M9ImRERXVjRGs9Ij48ZyBjbGFzcz0ic2hhcGUiID48cmVjdCB4PSIyNTcyIiB5PSI3MTYiIHdpZHRoPSIxODciIGhlaWdodD0iNjYiIHN0cm9rZT0iI0NCQTZmNyIgZmlsbD0iIzQ1NDc1QSIgY2xhc3M9IiBzdHJva2UtQjEgZmlsbC1CNSIgc3R5bGU9InN0cm9rZS13aWR0aDoyOyIgLz48L2c+PHRleHQgeD0iMjY2NS41IiB5PSI3NTQuNSIgZmlsbD0iI0NERDZGNCIgY2xhc3M9InRleHQtYm9sZCBmaWxsLU4xIiBzdHlsZT0idGV4dC1hbmNob3I6bWlkZGxlO2ZvbnQtc2l6ZToxNnB4Ij5QMDkgZ2F0ZXMgKyBhcnRpZmFjdHM8L3RleHQ+PC9nPjxnIGNsYXNzPSJLR2R2WVd3Z0xTWm5kRHNnY0RBcFd6QmQiPjxtYXJrZXIgaWQ9Im1rLWQyLTEyMDIxMTk1NTUtMzQ4ODM3ODEzNCIgbWFya2VyV2lkdGg9IjEwIiBtYXJrZXJIZWlnaHQ9IjEyIiByZWZYPSI3IiByZWZZPSI2IiB2aWV3Qm94PSIwIDAgMTAgMTIiIG9yaWVudD0iYXV0byIgbWFya2VyVW5pdHM9InVzZXJTcGFjZU9uVXNlIj4gPHBvbHlnb24gcG9pbnRzPSIwLDAgMTAsNiAwLDEyIiBmaWxsPSIjQ0JBNmY3IiBjbGFzcz0iY29ubmVjdGlvbiBmaWxsLUIxIiBzdHJva2Utd2lkdGg9IjIiIC8+IDwvbWFya2VyPjxwYXRoIGQ9Ik0gNjA1IDE1NDggQyA2NjcgMTU0OCA2OTkgMTU0OCA3NTggMTU0OCIgc3Ryb2tlPSIjQ0JBNmY3IiBmaWxsPSJub25lIiBjbGFzcz0iY29ubmVjdGlvbiBzdHJva2UtQjEiIHN0eWxlPSJzdHJva2Utd2lkdGg6MjsiIG1hcmtlci1lbmQ9InVybCgjbWstZDItMTIwMjExOTU1NS0zNDg4Mzc4MTM0KSIgbWFzaz0idXJsKCNkMi0xMjAyMTE5NTU1KSIgLz48L2c+PGcgY2xhc3M9IktIQXdJQzBtWjNRN0lIQXhLVnN3WFE9PSI+PHBhdGggZD0iTSAxMDU2IDE1NDggQyAxMTE3IDE1NDggMTE0OSAxNTQ4IDEyMDkgMTU0OCIgc3Ryb2tlPSIjQ0JBNmY3IiBmaWxsPSJub25lIiBjbGFzcz0iY29ubmVjdGlvbiBzdHJva2UtQjEiIHN0eWxlPSJzdHJva2Utd2lkdGg6MjsiIG1hcmtlci1lbmQ9InVybCgjbWstZDItMTIwMjExOTU1NS0zNDg4Mzc4MTM0KSIgbWFzaz0idXJsKCNkMi0xMjAyMTE5NTU1KSIgLz48L2c+PGcgY2xhc3M9IktIQXhJQzBtWjNRN0lIQXlLVnN3WFE9PSI+PHBhdGggZD0iTSAxNDgzIDE1NDggQyAxNTQ1IDE1NDggMTU3NyAxNTQ4IDE2MzcgMTU0OCIgc3Ryb2tlPSIjQ0JBNmY3IiBmaWxsPSJub25lIiBjbGFzcz0iY29ubmVjdGlvbiBzdHJva2UtQjEiIHN0eWxlPSJzdHJva2Utd2lkdGg6MjsiIG1hcmtlci1lbmQ9InVybCgjbWstZDItMTIwMjExOTU1NS0zNDg4Mzc4MTM0KSIgbWFzaz0idXJsKCNkMi0xMjAyMTE5NTU1KSIgLz48L2c+PGcgY2xhc3M9IktIQXlJQzBtWjNRN0lIQXpLVnN3WFE9PSI+PHBhdGggZD0iTSAxODg1IDE1NDggQyAxOTQ3IDE1NDggMTk3OSAxNTU3LjE5OTk1MSAyMDM5LjUzMjM3NiAxNTkyLjAwNjExNCIgc3Ryb2tlPSIjQ0JBNmY3IiBmaWxsPSJub25lIiBjbGFzcz0iY29ubmVjdGlvbiBzdHJva2UtQjEiIHN0eWxlPSJzdHJva2Utd2lkdGg6MjsiIG1hcmtlci1lbmQ9InVybCgjbWstZDItMTIwMjExOTU1NS0zNDg4Mzc4MTM0KSIgbWFzaz0idXJsKCNkMi0xMjAyMTE5NTU1KSIgLz48L2c+PGcgY2xhc3M9IktIQXpJQzBtWjNRN0lIUTBLVnN3WFE9PSI+PHBhdGggZD0iTSAyMTYyLjQzNTQ4MyAxNjI4Ljk1MjAxMyBDIDIzMjEuMTk5OTUxIDIzNDAuNjAwMDk4IDIzOTYuMzk5OTAyIDI1MTkgMjUzNCAyNTE5IiBzdHJva2U9IiNDQkE2ZjciIGZpbGw9Im5vbmUiIGNsYXNzPSJjb25uZWN0aW9uIHN0cm9rZS1CMSIgc3R5bGU9InN0cm9rZS13aWR0aDoyOyIgbWFya2VyLWVuZD0idXJsKCNtay1kMi0xMjAyMTE5NTU1LTM0ODgzNzgxMzQpIiBtYXNrPSJ1cmwoI2QyLTEyMDIxMTk1NTUpIiAvPjx0ZXh0IHg9IjIyNzgiIHk9IjIxNTMiIGZpbGw9IiNCQUMyREUiIGNsYXNzPSJ0ZXh0LWl0YWxpYyBmaWxsLU4yIiBzdHlsZT0idGV4dC1hbmNob3I6bWlkZGxlO2ZvbnQtc2l6ZToxNnB4Ij5yZXN0PC90ZXh0PjwvZz48ZyBjbGFzcz0iS0hBeklDMG1aM1E3SUhRektWc3dYUT09Ij48cGF0aCBkPSJNIDIxNzYuMDQ4ODI0IDE2MjguNzAyOTI5IEMgMjMyMy44MDAwNDkgMTg2OC41OTk5NzYgMjM5OS4xOTk5NTEgMTkyOSAyNTQ4IDE5MjkiIHN0cm9rZT0iI0NCQTZmNyIgZmlsbD0ibm9uZSIgY2xhc3M9ImNvbm5lY3Rpb24gc3Ryb2tlLUIxIiBzdHlsZT0ic3Ryb2tlLXdpZHRoOjI7IiBtYXJrZXItZW5kPSJ1cmwoI21rLWQyLTEyMDIxMTk1NTUtMzQ4ODM3ODEzNCkiIG1hc2s9InVybCgjZDItMTIwMjExOTU1NSkiIC8+PHRleHQgeD0iMjMxNSIgeT0iMTg1OSIgZmlsbD0iI0JBQzJERSIgY2xhc3M9InRleHQtaXRhbGljIGZpbGwtTjIiIHN0eWxlPSJ0ZXh0LWFuY2hvcjptaWRkbGU7Zm9udC1zaXplOjE2cHgiPjIwJTwvdGV4dD48L2c+PGcgY2xhc3M9IktIQXpJQzBtWjNRN0lIUXlLVnN3WFE9PSI+PHBhdGggZD0iTSAyMTc1Ljk0Mjc1NSAxNTU5LjIzNjEzNyBDIDIzMjMuODAwMDQ5IDEyODIuNTk5OTc2IDIzOTUuNjAwMDk4IDEyMTMgMjUzMCAxMjEzIiBzdHJva2U9IiNDQkE2ZjciIGZpbGw9Im5vbmUiIGNsYXNzPSJjb25uZWN0aW9uIHN0cm9rZS1CMSIgc3R5bGU9InN0cm9rZS13aWR0aDoyOyIgbWFya2VyLWVuZD0idXJsKCNtay1kMi0xMjAyMTE5NTU1LTM0ODgzNzgxMzQpIiBtYXNrPSJ1cmwoI2QyLTEyMDIxMTk1NTUpIiAvPjx0ZXh0IHg9IjIzMDUuNSIgeT0iMTMyMiIgZmlsbD0iI0JBQzJERSIgY2xhc3M9InRleHQtaXRhbGljIGZpbGwtTjIiIHN0eWxlPSJ0ZXh0LWFuY2hvcjptaWRkbGU7Zm9udC1zaXplOjE2cHgiPjQlPC90ZXh0PjwvZz48ZyBjbGFzcz0iS0hBeklDMG1aM1E3SUhReEtWc3dYUT09Ij48cGF0aCBkPSJNIDIxNjEuMzY5NDY5IDE1NTkuMDM0NDIzIEMgMjMyMSA3MDkuNzk5OTg4IDIzOTAgNDk3IDI1MDIgNDk3IiBzdHJva2U9IiNDQkE2ZjciIGZpbGw9Im5vbmUiIGNsYXNzPSJjb25uZWN0aW9uIHN0cm9rZS1CMSIgc3R5bGU9InN0cm9rZS13aWR0aDoyOyIgbWFya2VyLWVuZD0idXJsKCNtay1kMi0xMjAyMTE5NTU1LTM0ODgzNzgxMzQpIiBtYXNrPSJ1cmwoI2QyLTEyMDIxMTk1NTUpIiAvPjx0ZXh0IHg9IjIyNzIuNSIgeT0iOTc0IiBmaWxsPSIjQkFDMkRFIiBjbGFzcz0idGV4dC1pdGFsaWMgZmlsbC1OMiIgc3R5bGU9InRleHQtYW5jaG9yOm1pZGRsZTtmb250LXNpemU6MTZweCI+MSU8L3RleHQ+PC9nPjxnIGNsYXNzPSJLSFF4SUMwbVozUTdJR1J2Ym1VcFd6QmQiPjxwYXRoIGQ9Ik0gMjgyNiA0OTcgQyAyOTc2IDQ5NyAzMDg2LjgwMDA0OSA3MDkuNTk5OTc2IDMzNzYuNzA0MTU5IDE1NTYuMjE1NzE3IiBzdHJva2U9IiNDQkE2ZjciIGZpbGw9Im5vbmUiIGNsYXNzPSJjb25uZWN0aW9uIHN0cm9rZS1CMSIgc3R5bGU9InN0cm9rZS13aWR0aDoyOyIgbWFya2VyLWVuZD0idXJsKCNtay1kMi0xMjAyMTE5NTU1LTM0ODgzNzgxMzQpIiBtYXNrPSJ1cmwoI2QyLTEyMDIxMTk1NTUpIiAvPjx0ZXh0IHg9IjMxNjkiIHk9Ijk1NSIgZmlsbD0iI0JBQzJERSIgY2xhc3M9InRleHQtaXRhbGljIGZpbGwtTjIiIHN0eWxlPSJ0ZXh0LWFuY2hvcjptaWRkbGU7Zm9udC1zaXplOjE2cHgiPnZlcmlmaWVkIGdyZWVuIHRyZWU8L3RleHQ+PC9nPjxnIGNsYXNzPSJLSFF5SUMwbVozUTdJR1J2Ym1VcFd6QmQiPjxwYXRoIGQ9Ik0gMjc5OSAxMjEzIEMgMjk3MC42MDAwOTggMTIxMyAzMDgxLjYwMDA5OCAxMjgyLjQwMDAyNCAzMzQ5LjIwODk3NiAxNTU3LjEzNDY1OCIgc3Ryb2tlPSIjQ0JBNmY3IiBmaWxsPSJub25lIiBjbGFzcz0iY29ubmVjdGlvbiBzdHJva2UtQjEiIHN0eWxlPSJzdHJva2Utd2lkdGg6MjsiIG1hcmtlci1lbmQ9InVybCgjbWstZDItMTIwMjExOTU1NS0zNDg4Mzc4MTM0KSIgbWFzaz0idXJsKCNkMi0xMjAyMTE5NTU1KSIgLz48L2c+PGcgY2xhc3M9IktIUXpJQzBtWjNRN0lHUnZibVVwV3pCZCI+PHBhdGggZD0iTSAyNzgxIDE5MjkgQyAyOTY3IDE5MjkgMzA4MS4zOTk5MDIgMTg2OSAzMzQ4LjAxMjMyIDE2MzEuNjU5NjU1IiBzdHJva2U9IiNDQkE2ZjciIGZpbGw9Im5vbmUiIGNsYXNzPSJjb25uZWN0aW9uIHN0cm9rZS1CMSIgc3R5bGU9InN0cm9rZS13aWR0aDoyOyIgbWFya2VyLWVuZD0idXJsKCNtay1kMi0xMjAyMTE5NTU1LTM0ODgzNzgxMzQpIiBtYXNrPSJ1cmwoI2QyLTEyMDIxMTk1NTUpIiAvPjwvZz48ZyBjbGFzcz0iS0hRMElDMG1aM1E3SUdSdmJtVXBXekJkIj48cGF0aCBkPSJNIDI3OTQgMjUxOSBDIDI5NjkuNjAwMDk4IDI1MTkgMzA4Ni4zOTk5MDIgMjM0MSAzMzc0LjQ5MjkyOCAxNjMyLjcwNTIzMSIgc3Ryb2tlPSIjQ0JBNmY3IiBmaWxsPSJub25lIiBjbGFzcz0iY29ubmVjdGlvbiBzdHJva2UtQjEiIHN0eWxlPSJzdHJva2Utd2lkdGg6MjsiIG1hcmtlci1lbmQ9InVybCgjbWstZDItMTIwMjExOTU1NS0zNDg4Mzc4MTM0KSIgbWFzaz0idXJsKCNkMi0xMjAyMTE5NTU1KSIgLz48L2c+PG1hc2sgaWQ9ImQyLTEyMDIxMTk1NTUiIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9Ii0xMyIgeT0iMyIgd2lkdGg9IjM2NTMiIGhlaWdodD0iMjcxOCI+CjxyZWN0IHg9Ii0xMyIgeT0iMyIgd2lkdGg9IjM2NTMiIGhlaWdodD0iMjcxOCIgZmlsbD0id2hpdGUiPjwvcmVjdD4KPHJlY3QgeD0iMjI2MyIgeT0iMjEzNyIgd2lkdGg9IjMwIiBoZWlnaHQ9IjIxIiBmaWxsPSJibGFjayI+PC9yZWN0Pgo8cmVjdCB4PSIyMjk4IiB5PSIxODQzIiB3aWR0aD0iMzQiIGhlaWdodD0iMjEiIGZpbGw9ImJsYWNrIj48L3JlY3Q+CjxyZWN0IHg9IjIyOTMiIHk9IjEzMDYiIHdpZHRoPSIyNSIgaGVpZ2h0PSIyMSIgZmlsbD0iYmxhY2siPjwvcmVjdD4KPHJlY3QgeD0iMjI2MCIgeT0iOTU4IiB3aWR0aD0iMjUiIGhlaWdodD0iMjEiIGZpbGw9ImJsYWNrIj48L3JlY3Q+CjxyZWN0IHg9IjMxMDciIHk9IjkzOSIgd2lkdGg9IjEyNCIgaGVpZ2h0PSIyMSIgZmlsbD0iYmxhY2siPjwvcmVjdD4KPC9tYXNrPjwvc3ZnPjwvc3ZnPgo=">
+        </div>
+
+        <h2 id="errata"><span class="num">05</span>Errata — what this pass corrected</h2>
+        <p>
+          Every claim below was checked against the code or git history at HEAD, not
+          inherited from the backlog.
+        </p>
+        
+        <div class="card card-problem">
+          <h4>E1 — The tree could not build at HEAD</h4>
+          <p>flake.nix:148 carried the cqrs-lint <em>source</em> placeholder and flake.nix:164 carried the root's vendor hash — the daemon's hash sweep blanked the pair on 2026-12-02 (304a4ed) and half-restored it on 2026-12-10 (2701fef). <code>nix develop</code> died at the source FOD. Both hashes are restored this session from the surfaced <code>got:</code> values; the devShell is green.</p>
+          <p><small><code>src = sha256-BH3IGPqOie1RLaxATrWtnsbCpXVv3iEgKLHRR5Tlv+Y= · cqrs-lint vendorHash = sha256-jTwZn/TZJZ22iSwmLRHG/Hc9lE6L9O6fncmKxkiriNE= · root vendorHash.nix = sha256-mBTU1WCdlJQ…</code></small></p>
+        </div>
+        <div class="card card-problem">
+          <h4>E2 — GO-2026-6859's gate condition is MET</h4>
+          <p>The locked nixpkgs (f13cc22) ships go_1_27 = 1.27.4, and <code>nix eval nixpkgs#go_1_27.version</code> says 1.27.4. go.mod still declares <code>go 1.27.3</code>. The row is no longer BLOCKED: it is a floor bump plus a govulncheck receipt.</p>
+          <p><small><code>nix eval nixpkgs#go_1_27.version → 1.27.4; go.mod:3 → go 1.27.3</code></small></p>
+        </div>
+        <div class="card card-problem">
+          <h4>E3 — DOMAIN_LANGUAGE where-used sweep is DONE</h4>
+          <p>183e55d (2026-11-22) re-anchored 8 dangling citations after the package moves and the gate is green. The row is retired; only a re-verify is owed after /endpoints.</p>
+          <p><small><code>git show 183e55d — docs/DOMAIN_LANGUAGE.md, 13 insertions / 13 deletions</code></small></p>
+        </div>
+        <div class="card card-problem">
+          <h4>E4 — The ops `<dl` double-space artifact row is obsolete</h4>
+          <p>ops.templ now renders <code>display.DefinitionList</code> and <code>feedback.Alert</code>; the golden's <code>&lt;dl class="gap-x-6…"&gt;</code> is single-spaced. Nothing to tidy.</p>
+          <p><small><code>internal/web/ops.templ:307-332; internal/web/testdata/page_ops.golden:157</code></small></p>
+        </div>
+        <div class="card card-problem">
+          <h4>E5 — parseFilters moved — the row's path is stale</h4>
+          <p>internal/web/queries.go died with T17. <code>parseFilters</code> lives at internal/web/server.go:376 and still answers a bad filter with <code>http.Error(w, err.Error(), 400)</code>, bypassing the family writer. The row is open; the citation needed the path fix.</p>
+          <p><small><code>internal/web/server.go:330-340, 376-420</code></small></p>
+        </div>
+        <div class="card card-problem">
+          <h4>E6 — The ops never-ran 'never' pin already exists</h4>
+          <p>internal/web/ops_page_test.go:180-197 asserts the page says "never" rather than "Jan 1, 0001". The row asked for golden coverage; the honest options are accept the assertive pin as done or add the scrubber entry — not re-litigate the behavior.</p>
+          <p><small><code>internal/web/ops_page_test.go:180-197</code></small></p>
+        </div>
+        <div class="card card-problem">
+          <h4>E7 — AGENTS.md's bench line is a generation behind</h4>
+          <p>docs/http-stack.md carries the 2026-10-25 quiet-box generation (88 µs/op 304, 94 µs/op full 200; originals 82/101 in parentheses) while AGENTS.md still quotes 82/101. No post-relocation re-run has happened.</p>
+          <p><small><code>docs/http-stack.md:228-237; AGENTS.md bench command row</code></small></p>
+        </div>
+        <div class="card card-problem">
+          <h4>E8 — GET /endpoints landed 2026-11-28 (new since the last plan)</h4>
+          <p>httputil/endpoints v0.1.0 + the <code>mount</code> seam: every pbx-lens route mounts AND records itself, the listing cannot drift, and a static guard fails on any raw <code>mux.Handle*</code>. AGENTS.md, FEATURES.md and http-stack already carry it. Every future route addition now owes one mount row + one route-table row.</p>
+          <p><small><code>CHANGELOG Unreleased 2026-11-28; internal/web/endpoints_test.go; docs/http-stack.md § Route table</code></small></p>
+        </div>
+        <div class="card card-problem">
+          <h4>E9 — Three §f delta rows were never in TODO_LIST</h4>
+          <p>The 15-15 report's docs-gates annotate quirk (§f19), the pre-commit templ sandbox filing candidate (§f20) and the coverage attribution re-measure (§f22) were routed in prose only. They are tasks here and get rows in TODO_LIST.</p>
+          <p><small><code>docs/status/2026-11-21_15-15 §f19/§f20/§f22</code></small></p>
+        </div>
+
+        <h2 id="decisions"><span class="num">06</span>The fifteen owner calls, with a recommendation</h2>
+        <p>
+          One sheet, one recommendation each, one consequence line. Answering inline
+          is enough; P14 turns answers into code.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th>Call</th><th>Recommendation</th><th>Why</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>D1</code></td><td>Spike fate: merge / rework / park</td><td><span class="badge badge-fixed">Merge with a re-port</span></td><td>Unblocks ~93 retired lines and the compound cursor; re-port is bounded (walk onto streamViews(batchSize)).</td></tr><tr><td><code>D2</code></td><td>Push cadence for receipt-grade commits</td><td><span class="badge badge-fixed">Push immediately</span></td><td>Daemon already rides them to origin; withholding only splits history.</td></tr><tr><td><code>D3</code></td><td>Operator-seat migration story</td><td><span class="badge badge-fixed">Snapshot-restore only</span></td><td>The JSON import provably locks the operator out; an upstream ask is optional, not a plan dependency.</td></tr><tr><td><code>D4</code></td><td>PII boundary: ingest vs read</td><td><span class="badge badge-fixed">Read boundary + hash export opt-in</span></td><td>Keeps raw ingest lossless; the export mode already exists.</td></tr><tr><td><code>D5</code></td><td>CSP: enforce now / quiet window / never</td><td><span class="badge badge-fixed">Enforce with the next deploy</span></td><td>The report-only sweep is enforce-clean; bundle it with the aiDids deploy.</td></tr><tr><td><code>D6</code></td><td>Catalog push path</td><td><span class="badge badge-fixed">Grant the push</span></td><td>The rehearsal is green; the ledger stays split until it ships.</td></tr><tr><td><code>D7</code></td><td>D1 date/number vocabulary (D1-D5 pack)</td><td><span class="badge badge-fixed">Bare dates = Berlin wall date</span></td><td>The operator types their own today; buckets already resolve Berlin.</td></tr><tr><td><code>D8</code></td><td>Dashboard control rows + export-note collapse</td><td><span class="badge badge-fixed">Collapse, keep the honesty line</span></td><td>Less chrome, same truth.</td></tr><tr><td><code>D9</code></td><td>AI-share purple tone</td><td><span class="badge badge-fixed">Keep the signal palette</span></td><td>One theming contract beats a second accent.</td></tr><tr><td><code>D10</code></td><td>Pixel-baseline durable home</td><td><span class="badge badge-fixed">Committed corpus, gen v7</span></td><td>Machine-local gens have silently rotated four times.</td></tr><tr><td><code>D11</code></td><td>Coverage: accept 70 or chase 80</td><td><span class="badge badge-fixed">Accept 70 now, chase with new code</span></td><td>Floor is met; test volume without new paths is churn.</td></tr><tr><td><code>D12</code></td><td>Mobile calls table</td><td><span class="badge badge-fixed">Card list at 375px</span></td><td>"Opening line" is currently unreachable behind horizontal scroll.</td></tr><tr><td><code>D13</code></td><td>&gt;1MiB transcripts</td><td><span class="badge badge-fixed">Raise MaxBufferSize + log overflow</span></td><td>Marathon calls are a real source shape, not an attack.</td></tr><tr><td><code>D14</code></td><td>Lint-policy intent (lll, run.go floor, tagliatelle)</td><td><span class="badge badge-fixed">Comment the why; keep the rules</span></td><td>The exclusions are deliberate and undocumented — the doc is the fix.</td></tr><tr><td><code>D15</code></td><td>AGENTS.md budget 219/219</td><td><span class="badge badge-fixed">Re-curate to free 20 lines</span></td><td>Zero headroom keeps blocking doc additions; raising the cap hides that.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="coverage"><span class="num">07</span>Coverage matrix — every row has a task</h2>
+        <p>
+          The completeness proof: each open row of TODO_LIST.md (plus the six deltas)
+          maps to at least one fine task. Rows that verification closed are marked as
+          retired rather than quietly dropped.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Backlog row</th><th>Tasks</th><th>State</th></tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="3" class="cov-sec">Unblocked</td></tr><tr><td>FM#11 structural assessment re-run</td><td><code>F31-F34</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>T14 receipt style → httputil + go-etag</td><td><code>F12</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td colspan="3" class="cov-sec">Blocked</td></tr><tr><td>GO-2026-6859 govulncheck red</td><td><code>F05-F08</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>ScanPage spike merge/park</td><td><code>F106-F108</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Deepening candidates 2/3/4</td><td><code>F35-F38</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>FTS B-gate ask</td><td><code>F65</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Catalog infra expansion push</td><td><code>F115-F116</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>One-time read-model rebuild</td><td><code>F79</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Production re-ingest, ContentHash v2</td><td><code>F77-F78</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Deploy both hosts (aiDids)</td><td><code>F80</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Owner decision pack D1-D5</td><td><code>F15-F18, F73-F74</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Identity posture (a)-(d)</td><td><code>F75</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Owner decision pack 2026-11-20 Q1-Q4</td><td><code>F76</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>CSP enforce-mode flip</td><td><code>F81</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>T15 MOS poller</td><td><code>F109</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>PII enforcement</td><td><code>F82-F83</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Coverage floor chase to 80%</td><td><code>F86</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Pixel-baseline strategy</td><td><code>F85</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Browser htmx 304 / DOM-churn check</td><td><code>F94</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Fold in go-etag#2</td><td><code>F98</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Fold in templ-components #48..#63</td><td><code>F95</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>&gt;1MiB marathon transcripts policy</td><td><code>F84</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Dependabot new-deps confirmation</td><td><code>F99</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Sibling repo backup-rotation opinion</td><td><code>F58</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Mobile card-list for the calls table</td><td><code>F91-F93</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Lint-policy intent</td><td><code>F87</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Gate-hardening residue</td><td><code>F88</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>LICENSE files for the modules</td><td><code>F66</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Hooks residue (AGENTS-budget CI job)</td><td><code>F89</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Upstream filings queue</td><td><code>F62-F64, F68</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Buildflow advisory-vs-fatal filing</td><td><code>F67</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Stamp-churn doctrine</td><td><code>F27-F30</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>AGENTS.md 219/219 budget</td><td><code>F90</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td colspan="3" class="cov-sec">Low impact</td></tr><tr><td>templCliPackage adoption</td><td><code>F96</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>art-dupl suppressed-bucket surface</td><td><code>F97</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>PC-2 closed lifecycle union</td><td><code>F39-F43</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Telnyx Detail Records live-verify</td><td><code>F110</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Detect-only advisory triage (go-licenses half)</td><td><code>F112, F114</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>dependabot-core#16538 watch</td><td><code>F101</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>cut-release proxy tail</td><td><code>F100</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Targeted-verification stack doc</td><td><code>F113</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>parseFilters rejections → error writer</td><td><code>F72</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>ops `&lt;dl` double-space artifact</td><td><code>retired — E4</code></td><td><span class="badge badge-low">retired</span></td></tr><tr><td>Consolidated upstream watchdog</td><td><code>F61, F69</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>go-etag HitRatio dedicated-hook note</td><td><code>F69</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>go-etag OnError filing</td><td><code>F62</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Docs-gates debt family</td><td><code>F45, F50-F52</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Golden coverage: ops never-ran</td><td><code>F46</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Amber re-skin semantics row</td><td><code>F56</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>errors.go adoption-map row</td><td><code>F56</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>CLI What/Why/Fix campaign</td><td><code>F22-F26</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Query-purity import guard</td><td><code>F47</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Benchmarks re-run post-relocation</td><td><code>F44</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Screenshot baseline re-render</td><td><code>F48</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Systemd backup unit stages identity.db</td><td><code>F19-F20</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Atomic-write draft fate</td><td><code>F59</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>webObservation vs querytest dedupe</td><td><code>F71</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>erraudit enforce-coded-errors posture</td><td><code>F64</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>DOMAIN_LANGUAGE where-used sweep</td><td><code>done 183e55d — re-verify P10:4</code></td><td><span class="badge badge-low">retired</span></td></tr><tr><td>DefaultExportBatchSize const block</td><td><code>F70</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>identity-export in /api/ops docs</td><td><code>F55</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Analytics denominators spot-check</td><td><code>F54</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>http-stack middleware read-through</td><td><code>F53</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Live identity-export re-verify</td><td><code>F21</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td colspan="3" class="cov-sec">Watch lane</td></tr><tr><td>cqrs v5 readiness census</td><td><code>F102</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Fleet index refresh triggers</td><td><code>F103</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>2027-01 Telnyx window</td><td><code>F109-F111</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Legacy-keyed rebuild runbook slot</td><td><code>F105</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>OIDC handoff errors in /api/ops</td><td><code>F104</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td colspan="3" class="cov-sec">Type-design dispositions</td></tr><tr><td>PC-2 lifecycle union (open)</td><td><code>F39-F43</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>PC-3 branded StreamKey</td><td><code>closed by design (upstream id.StreamID)</code></td><td><span class="badge badge-low">retired</span></td></tr><tr><td>ScanPage + compound cursor</td><td><code>F106-F108</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>templCliPackage + art-dupl bump riders</td><td><code>F96-F97</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Coverage pilot (cmd wiring tests)</td><td><code>F86</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td colspan="3" class="cov-sec">New this pass (delta rows)</td></tr><tr><td>The tree does not build at HEAD (hash sweep)</td><td><code>F01-F04</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>docs-gates annotate ratchet quirk</td><td><code>F45</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>pre-commit templ sandbox filing candidate</td><td><code>F63</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>Coverage attribution re-measure</td><td><code>F49</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>CI head confirmation / push</td><td><code>F13</code></td><td><span class="badge badge-fixed">covered</span></td></tr><tr><td>AGENTS.md bench line stale vs http-stack</td><td><code>F44</code></td><td><span class="badge badge-fixed">covered</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <footer class="footer">
+          Generated 2026-12-11 00:15 CET &middot; verified against HEAD + git history &middot;
+          116 tasks / 23 packages / 21.5h
+        </footer>
+      </main>
+    </div>
+
+    <!-- Progressive-enhancement scrollspy. Nav still works without JS via anchor links. -->
+    <script>
+      (function () {
+        if (!("IntersectionObserver" in window)) return;
+        var nav = document.querySelector("[data-nav]");
+        if (!nav) return;
+        var links = nav.querySelectorAll('a[href^="#"]');
+        var ids = Array.from(links).map(function (l) {
+          return l.getAttribute("href").slice(1);
+        });
+        var sections = ids
+          .map(function (id) {
+            return document.getElementById(id);
+          })
+          .filter(Boolean);
+        if (!sections.length) return;
+        var observer = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                links.forEach(function (link) {
+                  link.classList.toggle(
+                    "active",
+                    link.getAttribute("href") === "#" + entry.target.id,
+                  );
+                });
+              }
+            });
+          },
+          { rootMargin: "-80px 0px -60% 0px", threshold: 0 },
+        );
+        sections.forEach(function (s) {
+          observer.observe(s);
+        });
+      })();
+    </script>
+  </body>
+</html>
