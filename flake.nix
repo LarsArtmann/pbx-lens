@@ -161,7 +161,7 @@
             # vendorHash (3I97v…) and the devshell died at the FOD;
             # restored 2026-10-26 — the FOD mismatch names this hash.
             env.GOWORK = "off";
-            vendorHash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+            vendorHash = "sha256-mBTU1WCdlJQ/A/NXt+oYTJUGGwmFhC7ZU4wFkf8kpiY=";
             meta = {
               description = "cqrs-lint from go-cqrs-lite, pinned to the cmd/cqrs-lint/v4.16.0 tag";
               license = lib.licenses.unfree;
