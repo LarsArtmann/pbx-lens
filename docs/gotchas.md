@@ -641,6 +641,31 @@ runbook and the tested code path cannot drift apart again.
 - the update-vendor-hash app declares coreutils+gnugrep; cqrs-lint carries
   meta (description + unfree license).
 
+## The three-hash trap (paid for, 2026-12-11)
+
+An auto-commit daemon running `buildflow --fix` (nix-hash-fix step) crossed
+two of the THREE independent hashes twice: it blanked BOTH flake.nix slots on
+2026-12-02 (commit `304a4ed`), then on 2026-12-10 (commit `2701fef`)
+"repaired" by writing the root vendor hash into cqrs-lint's `vendorHash` slot
+while the source `hash` stayed the `sha256-AAAA…=` placeholder. The slots:
+
+1. `vendorHash.nix` = `sha256-mBTU1WCdlJQ/A/NXt+oYTJUGGwmFhC7ZU4wFkf8kpiY=`
+   (this repo's pbx-lens module set).
+2. flake.nix ~148, cqrs-lint `src.hash` (fetchFromGitHub source)
+   = `sha256-BH3IGPqOie1RLaxATrWtnsbCpXVv3iEgKLHRR5Tlv+Y=`.
+3. flake.nix ~164, cqrs-lint's OWN `vendorHash` (NOT the root's)
+   = `sha256-jTwZn/TZJZ22iSwmLRHG/Hc9lE6L9O6fncmKxkiriNE=`.
+
+`nix develop` and govulncheck died at the fixed-output derivation (`hash
+mismatch … cqrs-lint-4.16.0-go-modules` / `source.drv`); root `nix build`
+stayed green because `vendorHash.nix` was fine, so the standing build check
+never saw it. Repaired 2026-12-11 from the `got:` values the mismatch error
+prints (repair doctrine lives in AGENTS.md: `nix run .#update-vendor-hash` on
+a CLEAN tree, never nix-hash-fix, BuildFlow#55). Cheap check after ANY
+flake.nix hash touch: `nix develop -c echo ok` must succeed, not just
+`nix build`. Guard gap: `scripts/check-vendor-hash-refusal.sh` watches only
+`vendorHash.nix`; extending it to the two flake.nix slots is a planned TODO.
+
 ## golangci-lint cannot see `.templ` import order — `templ fmt` + the treefmt check before EVERY push (paid for, 2026-11-21)
 
 The T17 qualification sed-inserted imports into `calls.templ`; templ's own
