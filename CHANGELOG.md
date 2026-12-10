@@ -7,6 +7,24 @@ v0.1.0 is the first tagged release (2026-10-12); new work lands under Unreleased
 
 ## [Unreleased]
 
+### Fixed — 2026-12-11 (build truth, security posture, backlog errata)
+
+- **The devShell builds again.** The daemon's hash sweep had blanked the
+  cqrs-lint source hash and written the root vendor hash into the
+  cqrs-lint vendorHash slot; both `flake.nix` pins are restored and the
+  trap is recorded in docs/gotchas.md ("The three-hash trap").
+- **GO-2026-6859 closed:** the locked nixpkgs ships go 1.27.4 and the
+  `go.mod` floor now says so. The scan still reports six stdlib items
+  fixed in go1.27.5; that successor posture (HOLD, override rejected) is
+  recorded in `docs/decisions/2026-12-11_go-1.27.5-posture.md`.
+- `internal/query` has an import guard: no production file may import
+  `net/http`, pinning the 2026-11-20 query/web split the way the
+  web-to-ingest edge is pinned.
+- Backlog errata: the DOMAIN_LANGUAGE where-used sweep (done 2026-11-22,
+  re-verify owed after `/endpoints`) and the ops `<dl` double-space row
+  (already single-spaced) are closed; the `parseFilters` row cites
+  `internal/web/server.go`, where the function lives since the split.
+
 ### Added — 2026-11-28 (the `GET /endpoints` route listing)
 
 - **`GET /endpoints` lists every route the lens serves**

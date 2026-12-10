@@ -26,7 +26,7 @@ read-only deep link, never a data dependency.
 - **Engines:** sqlite (`EngineConfig{Driver: "sqlite", DSN}`) via pure-Go
   modernc.org/sqlite, memory for tests; `app.New(ctx, dsn)` with dsn == ""
   selecting memory is the one deploy knob.
-- **Language level:** go 1.27.3 in go.mod + `GOEXPERIMENT=jsonv2` (fleet
+- **Language level:** go 1.27.4 in go.mod + `GOEXPERIMENT=jsonv2` (fleet
   house style; becomes load-bearing when a surface needs it).
 - **Dependencies:** stdlib + go-cqrs-lite + go-error-family + the UI trio
   - `templ-components/htmx`. No testify (banned; stdlib table-driven tests;
