@@ -324,9 +324,12 @@ type listStaleness struct {
 // badFilterMsg is the client-facing text for a rejected call-list filter: it
 // restates the accepted shapes rather than err.Error(), because the family
 // writer ships only crafted text (the raw error, with its family and code
-// prefix and the caller's own value, goes to the server log instead).
+// prefix and the caller's own value, goes to the server log instead). The
+// number clause must keep explaining its limit: that is the one rejection an
+// operator hits by pasting several numbers, so the line has to say why.
 const badFilterMsg = "invalid call-list filter: direction is inbound or outbound, ai is yes or no, " +
-	"from/to/before/after take a YYYY-MM-DD or RFC3339 date, and number is a single number; " +
+	"from/to/before/after take a YYYY-MM-DD or RFC3339 date, and number takes one number at a time " +
+	"(a number is longer than the limit when several are pasted together); " +
 	"the detail is in the server log"
 
 // queryListStaleness is the shared body of the list page and its polled
