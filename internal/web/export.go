@@ -196,7 +196,7 @@ func (s *server) streamExport(
 func (s *server) beginExport(w http.ResponseWriter, r *http.Request) (query.ListCallsQuery, PIIMode, bool) {
 	filters, err := parseFilters(r)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		s.writeIndexError(w, r, err, http.StatusBadRequest, badFilterMsg, true)
 
 		return query.ListCallsQuery{}, PIIModePlain, false
 	}
