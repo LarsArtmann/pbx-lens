@@ -215,3 +215,87 @@ func TestLookupViewKeyServesBothKeyGenerations(t *testing.T) {
 		t.Fatalf("LookupViewKey(unparseable) = found %v err %v, want clean not-found", found, err)
 	}
 }
+
+// TestRetireLeavesLegacyKeyedRowInPlace pins a KNOWN LIMITATION, the second
+// half of the retirement contract: the remove fold derives its key from the
+// record (the bare form), so a retire deletes the bare row but cannot delete
+// a row keyed with the pre-v4.6.0 marker form, which LookupView's fallback
+// keeps serving. The vanishing bare row proves the fold ran. Pinned so that a
+// change (a retire that deletes legacy rows, or a fallback dropped before the
+// one-time read-model rebuild) is a conscious, visible one.
+func TestRetireLeavesLegacyKeyedRowInPlace(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), scenarioAwaitTimeout)
+	defer cancel()
+
+	sc := systemscenario.System(
+		t,
+		ctx,
+		app.DomainConfig(),
+		systemscenario.Memory(),
+		systemscenario.WithAwaitTimeout(scenarioAwaitTimeout),
+	)
+
+	store := sc.System().MetaEngine()
+
+	obs := sampleObservation()
+	obs.NativeID = "conv-legacy-retire"
+
+	recordCmd, err := calls.NewRecordCommand(obs)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	sid := recordCmd.StreamID()
+	bareKey := calls.RecordKey(sid)
+	legacyKey := calls.LegacyRecordKey(sid)
+
+	sc.When(recordCmd).
+		Then(calls.EventObserved).
+		ThenQueryFunc(viewReader(sc.System(), bareKey), func(got any) error {
+			return checkProjectedHash(got, obs)
+		})
+
+	legacy := obs
+	legacy.DurationSecs = 321
+
+	err = store.ApplyRecord(ctx, record.Record{
+		Type:       string(calls.EventObserved),
+		StreamID:   record.NewStreamRef(calls.StreamType, sid.Get()),
+		StreamType: calls.StreamType,
+		Version:    1,
+	}, projectionadapter.EventWithID[calls.CallObserved]{
+		ID:         legacyKey,
+		Payload:    calls.CallObserved{Observation: legacy},
+		OccurredAt: time.Now(),
+	})
+	if err != nil {
+		t.Fatalf("seed legacy row: %v", err)
+	}
+
+	retire, err := retireCmdFor(obs)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	retiring := systemscenario.Adopt(
+		t,
+		ctx,
+		sc.System(),
+		systemscenario.WithAwaitTimeout(scenarioAwaitTimeout),
+	)
+
+	retiring.When(retire).
+		Then(calls.EventRetired).
+		ThenQueryEventuallyFails(viewReader(retiring.System(), bareKey), errViewNotFound)
+
+	reader := metaengine.NewReader[calls.CallView](store, calls.Collection)
+
+	view, found, err := calls.LookupView(ctx, reader, sid)
+	if err != nil || !found {
+		t.Fatalf("LookupView(retired legacy row) = found %v err %v, want found via fallback", found, err)
+	}
+
+	if err := checkProjectedHash(view, legacy); err != nil {
+		t.Fatalf("LookupView(retired legacy row) = %#v, want the seeded legacy row: %v", view, err)
+	}
+}
