@@ -1,6 +1,7 @@
 package web
 
 import (
+	"encoding/json/v2"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -52,6 +53,99 @@ func TestListFilterRejectionShipsSafeText(t *testing.T) {
 
 			if !strings.Contains(body, "invalid call-list filter") {
 				t.Errorf("GET %s body lost the crafted message: %q", path, body)
+			}
+
+			if len(logged) != 1 || logged[0][0] != raw {
+				t.Errorf("GET %s logged %v, want one record carrying the raw error", path, logged)
+			}
+		}
+	}
+}
+
+// TestExportFilterRejectionShipsSafeJSON pins the bad-filter contract of the
+// two export routes: every parseFilters rejection answers 400 through the
+// family writer's JSON shape, on the CSV route as well. A CSV export serves
+// JSON here on purpose, and it differs from a mid-stream failure (which ends
+// the artifact with a marker row): the filter is parsed before any format
+// header or row is written, so there is no CSV document to extend, and a
+// rejected export must not be offered as a download. Both are /api routes,
+// fetched by scripts that need one machine-readable answer whatever format
+// they asked for. As on the list page, the body carries only crafted text
+// (the shared filter line plus the server-chosen family and code); the raw
+// error, with the caller's own value, goes to the server log instead.
+func TestExportFilterRejectionShipsSafeJSON(t *testing.T) {
+	var logged [][]any
+
+	mux := newTestServerWith(t, Options{Log: func(msg string, args ...any) {
+		logged = append(logged, append([]any{msg}, args...))
+	}})
+
+	routes := []struct {
+		format string
+		path   string
+	}{
+		{format: "jsonl", path: "/api/export.jsonl"},
+		{format: "csv", path: "/api/export.csv"},
+	}
+	filters := []struct {
+		param string
+		code  string
+	}{
+		{param: "direction=sideways", code: "lens.web.bad_direction"},
+		{param: "ai=maybe", code: "lens.web.bad_ai"},
+		{param: "from=not-a-date", code: "lens.web.bad_date"},
+		{param: "number=" + strings.Repeat("1", query.MaxNumberFilterLen+1), code: "lens.web.bad_number"},
+	}
+
+	for _, route := range routes {
+		for _, filter := range filters {
+			path := route.path + "?" + filter.param
+
+			_, err := parseFilters(httptest.NewRequest(http.MethodGet, path, nil))
+			if err == nil {
+				t.Fatalf("GET %s: parseFilters accepted the filter, so the case pins nothing", path)
+			}
+
+			raw := err.Error()
+			logged = nil
+
+			status, body, header := getWithHeaders(t, mux, path)
+			if status != http.StatusBadRequest {
+				t.Errorf("GET %s status = %d, want 400 (body: %s)", path, status, body)
+			}
+
+			if strings.Contains(body, raw) {
+				t.Errorf("GET %s body leaks the raw error: %q", path, body)
+			}
+
+			var rejection struct {
+				Error  string `json:"error"`
+				Family string `json:"family"`
+				Code   string `json:"code"`
+			}
+
+			if unmarshalErr := json.Unmarshal([]byte(body), &rejection); unmarshalErr != nil {
+				t.Errorf("GET %s body is not the JSON error shape: %v (body: %q)", path, unmarshalErr, body)
+
+				continue
+			}
+
+			if rejection.Error != badFilterMsg {
+				t.Errorf("GET %s error = %q, want exactly the crafted message", path, rejection.Error)
+			}
+
+			if rejection.Family != "rejection" || rejection.Code != filter.code {
+				t.Errorf("GET %s family/code = %q/%q, want rejection/%s",
+					path, rejection.Family, rejection.Code, filter.code)
+			}
+
+			if contentType := header.Get("Content-Type"); !strings.HasPrefix(contentType, "application/json") {
+				t.Errorf("GET %s Content-Type = %q, want application/json: a rejected %s export is an error, not an artifact",
+					path, contentType, route.format)
+			}
+
+			if disposition := header.Get("Content-Disposition"); disposition != "" {
+				t.Errorf("GET %s offers a rejected export as a download: %q", path, disposition)
 			}
 
 			if len(logged) != 1 || logged[0][0] != raw {
