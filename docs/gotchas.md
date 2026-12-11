@@ -716,3 +716,23 @@ comment needs a LEVEL-pinned assertion (the flatness pin now exists:
 shapes nothing produces are latent shape changes waiting for the first
 caller that legitimately produces one. Fix: typed payloads flatten through
 their json tags in `ensureOpsPayloadMap`.
+
+## docs-gates annotate on a whole directory exits 1 despite the annotate_max pin (observed, mechanism unverified, 2026-12-11)
+
+`docs-gates annotate docs/status/` exits 1 on 4 archived F/spacing findings
+even though `.docs-gates.json` pins `annotate_max: 247` (2026-11-21 15-15
+report §c5; TODO_LIST row 19). Verified: the findings are pre-2026-11-12
+backlog items in ARCHIVED reports, the running session's own reports were
+clean, and the pin still reads 247 today. Unverified: the mechanism. The
+report's own suspicion is that the ratchet applies only inside the `run`
+composition, not a direct `annotate <dir>` call; plausible (buildflow's
+embedded docs-gates already "emits a verb the fleet binary does not have"),
+unproven. Fleet lore (owner claim, unchecked here): ratchet pins only ever
+go DOWN, and the pins file was retired after audit_max drained to 0 on
+2026-11-15; this repo's file is alive with annotate_max, so drain stories
+are not current state. Safe workaround: annotate per report file, never the
+directory wholesale (the per-report writer path was judge-verified clean the
+same day). One command confirms the mechanism on a clean tree (run green
+plus rc=1 means the ratchet is run-composition-only):
+
+    docs-gates run && docs-gates annotate docs/status/; echo rc=$?
