@@ -107,6 +107,7 @@ func TestExportFilterRejectionShipsSafeJSON(t *testing.T) {
 			}
 
 			logged = nil
+
 			assertExportFilterRejection(t, mux, path, route.format, filter.code, err.Error())
 			assertOneLogRecord(t, path, &logged, err.Error())
 		}
