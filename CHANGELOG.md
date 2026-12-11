@@ -26,6 +26,27 @@ v0.1.0 is the first tagged release (2026-10-12); new work lands under Unreleased
   body on `/api/export.*`) instead of `err.Error()` behind a bare 400
   (`TestListFilterRejectionShipsSafeText`,
   `TestExportFilterRejectionShipsSafeJSON`).
+- **Structural re-assessment (FM#11) closed:** the post-split shape
+  scores about 4.2 of 5 (up from 3.7); `internal/calls` is a pure domain
+  leaf with the highest fan-in (12), no file exceeds 800 production lines
+  and every production package has tests
+  (`docs/architecture-understanding/2026-12-11_structural-reassessment.md`).
+- **Deepening #4 decided: HOLD.** The identity package boundary already is
+  the seam; no interface
+  (`docs/decisions/2026-12-11_identity-package-seam.md`).
+- **Backup, verify, purge and retention errors tell the operator what to
+  do:** 16 What/Why/Fix templates registered in the CLI renderer
+  (`TestBackupErrorsTellTheOperatorWhatToDo`), replacing the family's
+  generic "check your input" advice with the real flag and a data-safety
+  line.
+- Test fixtures deduplicated: web's `webObservation` now delegates to
+  `querytest.Observation` (the shapes were identical), and the unused
+  copy in `internal/query` is gone.
+- `query.DefaultExportBatchSize` stays apart from `PageSize` (decided
+  2026-12-11): one bounds a rendered page, the other a stream's memory,
+  so one const block would suggest a shared knob.
+- The ops never-ran path was already pinned by an assertive test
+  (`internal/web/ops_page_test.go`); the golden-entry row is closed.
 - Docs brought back to code truth: DOMAIN_LANGUAGE (9 citations
   re-anchored, erraudit posture recorded), http-stack (route table, ETag
   and endpoints pins, OIDC lane, static-asset cache rule),
