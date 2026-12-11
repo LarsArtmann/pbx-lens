@@ -132,7 +132,10 @@ func TestBackupErrorsTellTheOperatorWhatToDo(t *testing.T) {
 		{
 			name: "integrity check errored",
 			code: "lens.backup.verify_integrity",
-			err:  errorfamily.NewRejection("lens.backup.verify_integrity", "integrity check index.db: page read failed"),
+			err: errorfamily.NewRejection(
+				"lens.backup.verify_integrity",
+				"integrity check index.db: page read failed",
+			),
 			exit: 1,
 			wants: []string{
 				"failed the sqlite integrity check",
@@ -142,7 +145,10 @@ func TestBackupErrorsTellTheOperatorWhatToDo(t *testing.T) {
 		{
 			name: "integrity check reports damage",
 			code: "lens.backup.verify_corrupt",
-			err:  errorfamily.NewRejection("lens.backup.verify_corrupt", "snapshot index.db failed integrity_check: bad page"),
+			err: errorfamily.NewRejection(
+				"lens.backup.verify_corrupt",
+				"snapshot index.db failed integrity_check: bad page",
+			),
 			exit: 1,
 			wants: []string{
 				"corrupt and must not be used for staging",
@@ -172,7 +178,10 @@ func TestBackupErrorsTellTheOperatorWhatToDo(t *testing.T) {
 		{
 			name: "missing -max-age",
 			code: "lens.purge.missing_max_age",
-			err:  errorfamily.NewRejection("lens.purge.missing_max_age", "purge needs -max-age <duration> (e.g. 720h, 2160h); retention must be explicit"),
+			err: errorfamily.NewRejection(
+				"lens.purge.missing_max_age",
+				"purge needs -max-age <duration> (e.g. 720h, 2160h); retention must be explicit",
+			),
 			exit: 1,
 			wants: []string{
 				"retention window is missing",
@@ -183,7 +192,10 @@ func TestBackupErrorsTellTheOperatorWhatToDo(t *testing.T) {
 		{
 			name: "bad -max-age",
 			code: "lens.purge.bad_max_age",
-			err:  errorfamily.NewRejection("lens.purge.bad_max_age", `-max-age "90" must be a positive Go duration (e.g. 720h, 2160h)`),
+			err: errorfamily.NewRejection(
+				"lens.purge.bad_max_age",
+				`-max-age "90" must be a positive Go duration (e.g. 720h, 2160h)`,
+			),
 			exit: 1,
 			wants: []string{
 				"not a positive Go duration",
@@ -214,40 +226,49 @@ func TestBackupErrorsTellTheOperatorWhatToDo(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			if got := errorfamily.Code(test.err); got != test.code {
-				t.Errorf("error code = %q, want %q", got, test.code)
-			}
-
-			var console bytes.Buffer
-
-			if code := errorfamily.HandleErrorWithConfig(
-				test.err,
-				errorfamily.HandleConfig{Output: &console},
-			); code != test.exit {
-				t.Errorf("exit code = %d, want %d", code, test.exit)
-			}
-
-			rendered := console.String()
-
-			for _, want := range test.wants {
-				if !strings.Contains(rendered, want) {
-					t.Errorf("console text lacks %q:\n%s", want, rendered)
-				}
-			}
-
-			for _, fallback := range []string{
-				"Check your input and try again",
-				"Wait a moment and try again",
-				"Error: ",
-			} {
-				if strings.Contains(rendered, fallback) {
-					t.Errorf("console text fell back to the family default (%q):\n%s", fallback, rendered)
-				}
-			}
-
-			if strings.ContainsAny(rendered, "{}") {
-				t.Errorf("console text carries an unfilled placeholder (these sites attach no context):\n%s", rendered)
-			}
+			assertRenderedTemplate(t, test.err, test.code, test.exit, test.wants)
 		})
+	}
+}
+
+// assertRenderedTemplate renders one error the way the CLI does and pins
+// what the operator sees: the code's own template, never the family default
+// and never an unfilled placeholder.
+func assertRenderedTemplate(t *testing.T, err error, code string, exit int, wants []string) {
+	t.Helper()
+
+	if got := errorfamily.Code(err); got != code {
+		t.Errorf("error code = %q, want %q", got, code)
+	}
+
+	var console bytes.Buffer
+
+	if got := errorfamily.HandleErrorWithConfig(
+		err,
+		errorfamily.HandleConfig{Output: &console},
+	); got != exit {
+		t.Errorf("exit code = %d, want %d", got, exit)
+	}
+
+	rendered := console.String()
+
+	for _, want := range wants {
+		if !strings.Contains(rendered, want) {
+			t.Errorf("console text lacks %q:\n%s", want, rendered)
+		}
+	}
+
+	for _, fallback := range []string{
+		"Check your input and try again",
+		"Wait a moment and try again",
+		"Error: ",
+	} {
+		if strings.Contains(rendered, fallback) {
+			t.Errorf("console text fell back to the family default (%q):\n%s", fallback, rendered)
+		}
+	}
+
+	if strings.ContainsAny(rendered, "{}") {
+		t.Errorf("console text carries an unfilled placeholder (these sites attach no context):\n%s", rendered)
 	}
 }
