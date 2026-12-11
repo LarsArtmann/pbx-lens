@@ -24,11 +24,11 @@ func errMissingOut(verb string) error {
 		WithContext("command", verb)
 }
 
-// registerCLITemplates installs the CLI's What/Why/Fix templates (see the
-// file comment). main calls it once, before any verb can fail.
 // backupHelpLine is the one escape line every backup code shares.
 const backupHelpLine = "pbx-lens backup -h lists every flag."
 
+// registerCLITemplates installs the CLI's What/Why/Fix templates (see the
+// file comment). main calls it once, before any verb can fail.
 func registerCLITemplates() {
 	for code, template := range cliTemplates() {
 		errorfamily.RegisterTemplate(code, template)
