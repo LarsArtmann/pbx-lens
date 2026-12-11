@@ -2,8 +2,7 @@
 
 **Decision: the durable home for UI screenshot baselines is a COMMITTED
 corpus in the repo under `scripts/baselines/pixels/<gen>/`, regenerated
-deliberately, never silently rotated; machine-local `~/lens-baselines/`
-generations are retired as the authority.**
+deliberately, never silently rotated; machine-local `~/lens-baselines/` gens are retired.**
 
 1. **Facts (verified in source).** `scripts/screenshot-probe.js` accepts
    ANY directory today: `--save-baseline <dir>` copies the sweep out and
@@ -14,30 +13,28 @@ generations are retired as the authority.**
    into the lane via `LENS_DIFF_BASELINE=<dir>` or the `--baseline <dir>`
    flag (flag wins), and warns when `internal/web` is newer than the
    baseline. No path is hardcoded; `~/lens-baselines/<gen>` is convention
-   only. The full sweep is 54 PNGs (scripts/README.md; v6 on disk matches).
+   only. The full sweep is 54 PNGs (scripts/README.md; v6 matches).
 2. **No script gap.** A committed corpus needs zero code change: save
    with `node scripts/screenshot-probe.js --save-baseline
    scripts/baselines/pixels/<gen>`, then
-   `LENS_DIFF_BASELINE=scripts/baselines/pixels/<gen> bash scripts/verify-all.sh`.
-   CI only sets the env var. Making the lane default to the corpus would
-   be a later one-line default, not a gap.
+   `LENS_DIFF_BASELINE=scripts/baselines/pixels/<gen> bash scripts/verify-all.sh`;
+   CI only sets the env var (a lane default would be a later one-liner).
 3. **Why.** Durability: the machine corpus silently rotated through six
    generations (v1..v6, 2026-10-17 to 2026-11-12); a baseline can vanish
    with the machine or a temp cleanup. Reviewability: a gen-bump commit
    carries its PNGs, so visual changes are reviewed in PRs. CI-portability:
    any runner checks out the corpus and sets one env var.
-4. **Generation rules.** Bump the gen label on any intentional visual
-   change, in the same commit as that change. Never overwrite a gen in
-   place. Re-diff at 0 alerts before committing; an aged-baseline
-   time-text alert is the refresh signal, not a regression.
+4. **Generation rules.** Bump the gen label on any intentional visual change,
+   in the same commit as that change; never overwrite a gen in place.
+   Re-diff at 0 alerts before committing; an aged-baseline time-text alert
+   is the refresh signal, not a regression.
 5. **Costs.** Size: v4 is 2.9 MB / 42 PNGs, the newest sweep (v6) is
    3.8 MB / 54 PNGs, both far under the ~20 MB bar, so the FULL corpus is
    committed and no reduced smoke corpus is needed. Each gen bump adds
    ~3-4 MB of mostly-opaque binary history; a few bumps a year is fine.
    Render nondeterminism: time text is absorbed by the volatile budget;
    fonts are the real risk, so generate with the same chromium and font
-   stack you diff against, and treat font-mismatch alerts as environment
-   noise for eyeballs.
+   stack you diff against, treating font-mismatch alerts as env noise.
 6. **What stays machine-local: nothing durable.** Only scratch captures
    (`--out /tmp/...`) and throwaway diff runs. Existing `~/lens-baselines`
    generations remain history, not authority.
