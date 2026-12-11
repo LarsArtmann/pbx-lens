@@ -273,6 +273,21 @@ idiomatic and carriers unclassified, i.e. NOT migrate — the flag scope
 becomes an owner call at that point. Re-run the census grep whenever
 error-handling code changes.
 
+### erraudit posture for the CLI message carriers (decided 2026-12-11)
+
+Carriers: `pollFileError`, `RefreshReadError` (internal/cli, named
+`newPollFileError`/`newRefreshReadError` constructors) and the cli_messages.go
+helpers `errMissingAuthDB`, `errMissingOut`. Decision: the standing doctrine
+holds, no migration. The internal/cli carriers stay constructor-named,
+generic-return-exempt, UNclassified and codeless; the cli_messages helpers
+are the classified layer already (`errorfamily.NewRejection`, non-empty
+codes, registered templates), so `--enforce-coded-errors` (it flags only
+empty-string code literals) marks neither layer, tool gap aside. A code
+waits for a CONSUMER needing one: a user-facing `/api/ops` card or a CLI
+exit-code mapping keyed on the carrier. Census: not re-run this pass; a grep
+(2026-12-11) confirms all 8 listed coordinates but finds two newer unlisted
+sites, so the table is stale and the 2026-11-19 receipts above stand.
+
 ## Bounded contexts
 
 | Term         | Telnyx context                                                                                                             | FreeSWITCH context                                                                                                                                             |
