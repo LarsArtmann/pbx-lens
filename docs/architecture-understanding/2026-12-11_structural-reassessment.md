@@ -4,10 +4,9 @@ Date: 2026-12-11. Fresh metrics at HEAD `834a125` (2026-12-11). Closes backlog
 item FM#11 ("re-run the structural assessment on the halved web"). Method:
 prod/test = non-blank non-comment lines, `*_templ.go` excluded from prod;
 fan-in = distinct other internal packages importing it (non-test vs test-only);
-fan-out = distinct internal imports in non-test files. Scoring vocabulary
-carries over from the
+fan-out = distinct internal imports in non-test files. Scores reuse the
 [first structural assessment](2026-11-20_00-25_structural-assessment.html)
-(1 to 5 per dimension; that assessment scored 3.7 overall, "Good").
+vocabulary: 1 to 5 per dimension, scored 3.7 overall ("Good") last time.
 
 ## What changed since 2026-11-20
 
@@ -25,9 +24,9 @@ carries over from the
   the concrete fetcher (verified with `go list -deps` and rg over prod files).
 - The domain base deepened its pull: `internal/calls` fan-in rose from 11 to
   12 at fan-out 0; the `internal/app` composition root fell from 119 to 83.
-- Largest file fell from 846 (`web/server.go`) to 656 lines; nothing exceeds
-  800. Absolute totals are not comparable (the old doc counted LOC, this one
-  non-blank non-comment lines); within-table deltas hold.
+- Largest file fell from 846 (`web/server.go`) to 656; nothing exceeds 800.
+  Absolute totals are not comparable (LOC then, non-blank non-comment now);
+  within-table deltas hold.
 
 ## Fresh metrics at HEAD 834a125
 
@@ -79,15 +78,12 @@ carries over from the
 
 ## Overall verdict
 
-FM#11's question gets a yes. The three extractions predicted on 2026-11-20
-(identity first, query second, serve alongside) landed almost exactly as
-proposed, and every structural metric moved the predicted way: the god package
-lost four fifths of its hand-written prod lines, the largest file shed 190
-lines, the presentation-to-ingest edge disappeared from production code, and
-the domain base gained an importer while still importing nothing. Scoring the
-same dimensions lands at about 4.2 of 5, up from 3.7: "Good" and holding, with
-no new debt class. The two open deepening candidates are polish, not
-structure, and no HOLD trigger fires: nothing cycles, no package regrew past
-its rubric flag except web at 1,656 (a deliberate remainder, coherent serving
-plus export plus recording plus ops), and dependencies still point strictly
-toward stability.
+FM#11's question gets a yes. The extractions predicted on 2026-11-20 (identity
+first, query second, serve alongside) landed almost exactly as proposed, and
+every metric moved the predicted way: the god package lost four fifths of its
+hand-written prod lines, the largest file shed 190 lines, the
+presentation-to-ingest edge disappeared from prod, and the domain base gained
+an importer while still importing nothing. The same dimensions now score about
+4.2 of 5, up from 3.7: "Good" and holding, no new debt class, and no HOLD
+trigger fires: nothing cycles, and the two open candidates are polish, not
+structure.
