@@ -10,10 +10,10 @@ deliberately, never silently rotated; machine-local `~/lens-baselines/` gens are
    `--tolerance` (default 0.05%) and the `--volatile-px` time-text budget
    (default 128; measured same-session churn is the footer "Updated" stamp
    and RelativeTime chips, <=81 px). `scripts/verify-all.sh` wires the diff
-   into the lane via `LENS_DIFF_BASELINE=<dir>` or the `--baseline <dir>`
-   flag (flag wins), and warns when `internal/web` is newer than the
-   baseline. No path is hardcoded; `~/lens-baselines/<gen>` is convention
-   only. The full sweep is 54 PNGs (scripts/README.md; v6 matches).
+   into the lane via `LENS_DIFF_BASELINE=<dir>` or `--baseline <dir>` (flag
+   wins) and warns when `internal/web` is newer than the baseline. No path
+   is hardcoded; `~/lens-baselines/<gen>` is convention only. The full
+   sweep is 54 PNGs (scripts/README.md; v6 matches).
 2. **No script gap.** A committed corpus needs zero code change: save
    with `node scripts/screenshot-probe.js --save-baseline
    scripts/baselines/pixels/<gen>`, then
