@@ -36,10 +36,10 @@ deliberately, never silently rotated; machine-local `~/lens-baselines/` gens are
    fonts are the real risk, so generate with the same chromium and font
    stack you diff against, treating font-mismatch alerts as env noise.
 6. **What stays machine-local: nothing durable.** Only scratch captures
-   (`--out /tmp/...`) and throwaway diff runs. Existing `~/lens-baselines`
+   (`--out /tmp/...`) and throwaway diff runs; existing `~/lens-baselines`
    generations remain history, not authority.
 
 ## Re-check trigger
 
-If the corpus grows past ~20 MB or PNG review proves too noisy, switch to
-a reduced smoke corpus (one surface per theme/viewport) and record it here.
+If the corpus grows past ~20 MB or PNG review proves too noisy, switch to a
+reduced smoke corpus (one surface per theme/viewport) and record it here.
