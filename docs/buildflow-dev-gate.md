@@ -545,3 +545,33 @@ The "passed with warnings" summary (330 findings, 105 info) is the
 documented below-threshold noise; the findings gate passed with zero
 at/above error. The performance-budget warning (1m42s vs 1m0s) is
 load variance, not a step failure.
+
+## Advisory versus fatal (decided 2026-12-11)
+
+The standing question: when the gate reports an advisory finding or a
+non-zero exit that is not a compile/test failure, is it FATAL (stop, do
+not push) or ADVISORY (record and continue)? The table decides; anything
+it does not cover is the owner's call (escape hatch below).
+
+| Outcome | Verdict | Action |
+| --- | --- | --- |
+| compile / vet / lint findings (golangci-lint, go-fix, govalid, go-generate) | FATAL | fix before push; a receipt over a non-empty findings section is not CI-equivalent (the zero-findings receipt rule above) |
+| test FAIL (test-race, test-coverage, error-severity findings) | FATAL | fix before push |
+| test timeout, lost step, or exit 75 (EX_TEMPFAIL) under load | INCONCLUSIVE | rerun solo under the load policy; same for the go-generate "updates to go.mod needed" shared-cache transient |
+| formatter failure (dprint-format, prettier-format, templ-fmt, treefmt) | FATAL in CI only | locally run the formatter once (`nix develop -c dprint fmt <file>`, `templ fmt ./internal/web/`) and rerun the step |
+| detect-only advisories (art-dupl, branching-flow, file-size-check, cqrs-lint, go-auto-upgrade jsonv2, nix-checker hash notes, govulncheck stdlib items under a recorded HOLD posture) | ADVISORY | each needs a TODO_LIST row or a decision doc; never silently ignored |
+| vulnix findings in a closure reachable only through a `result` symlink, or in nixpkgs itself | not ours | note it in the commit/plan note and move on; vulnix exits 1 persistently and CI's govulncheck lane is the trusted CVE gate |
+
+Exit-code reading rule: classify the CASUALTIES, not the exit number. A
+non-zero exit whose only casualties are ADVISORY-class is not a red gate;
+record it in the commit/plan note and continue. Exit 75 always means rerun
+quiet. Exit 69 with compile/test/lint/error-severity casualties is a red
+gate. The 2026-12-11 shape (exit 69 at load 30-50: go-generate,
+prettier-format, test-race, vulnix) is the mixed case: one starvation
+candidate, one mechanical formatter, one rerun-solo, one advisory, so no
+red gate until the solo reruns say otherwise.
+
+Escape hatch: only the repo owner may reclassify an outcome against this
+table, and the call must land in this doc plus a TODO_LIST row before the
+push. Receipts live in this file's dated sections; advisory dispositions
+live in TODO_LIST rows or docs/decisions/.
