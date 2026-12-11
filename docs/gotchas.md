@@ -736,3 +736,23 @@ same day). One command confirms the mechanism on a clean tree (run green
 plus rc=1 means the ratchet is run-composition-only):
 
     docs-gates run && docs-gates annotate docs/status/; echo rc=$?
+
+## The CI coverage gate was vacuous: `grep total` matched `totalRejected` (paid for, 2026-12-11)
+
+`.github/workflows/ci.yml` read the total with
+`go tool cover -func=cover.out | grep total | awk '{print $3}'`. The grep
+is unanchored, so it also matched the first function line containing
+"total" in its name: `internal/web/ops.go` `totalRejected`, at 100.0%.
+`COV` became two lines, `bc` evaluated only the first, and the step
+printed "total coverage: 100.0" on every run while the truthful total
+was 67.9% against a 70% floor. The gate was green for as long as that
+function has existed, so a coverage drop of any size could not fail CI.
+
+- Symptom: `total coverage: 100.0` with no percent sign in the step log,
+  whatever the packages report.
+- Fix: anchor the pattern (`grep '^total:'`). Then read the step log
+  once and believe the number: the same pipeline run locally on a fresh
+  coverprofile must agree with CI.
+- The per-package `coverage:` lines in the `-v` test log were always
+  right; only the total was wrong. Audit a gate's PARSER, not only its
+  threshold, whenever a metric sits exactly at 100.
