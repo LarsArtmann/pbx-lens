@@ -1,5 +1,5 @@
-# github.com/larsartmann/templ-components@v1.27.2
-# github.com/larsartmann/cqrs-htmx/loginpage/v4@v4.18.0
+# github.com/larsartmann/templ-components@v1.28.0
+# github.com/larsartmann/cqrs-htmx/loginpage/v4@v4.19.1
 #283a:
 #bar-results
 #consumer-override
@@ -706,6 +706,7 @@
 --default-transition-duration:.15s
 --default-transition-timing-function
 --default-transition-timing-function:cubic-bezier
+--dir
 --ds-brand
 --ds-brand-rgb
 --ds-brand-rgb:
@@ -728,11 +729,16 @@
 --font-weight-extrabold:800
 --font-weight-medium
 --font-weight-medium:500
+--font-weight-normal
+--font-weight-normal:400
 --font-weight-semibold
 --font-weight-semibold:600
+--force
+--force:
 --get
 --help
 --icons
+--input
 --inputs-from
 --leading-relaxed
 --leading-relaxed:1.625
@@ -742,6 +748,7 @@
 --nope
 --notes-file
 --out
+--output
 --radius-2xl
 --radius-2xl:1rem
 --radius-lg
@@ -1108,7 +1115,6 @@
 -end-1
 -equivalent
 -error
--f
 -h
 -h/--help
 -help
@@ -1120,19 +1126,19 @@
 -len
 -list
 -listbox
--m
 -m-1.5
 -mb-px
 -me-1
 -menu
 -mobile-menu
+-mod
 -moz-orient:inline
 -moz-osx-font-smoothing:grayscale
 -mx-1.5
 -my-1.5
 -o
 -option-
--output
+-other/x.templ
 -prerender
 -r
 -r.right
@@ -1194,11 +1200,15 @@
 ../scripts/check-release-tags.sh
 ../scripts/compiled-css-targets.txt
 ../scripts/gen-class-inventory.sh
+../templ-components
 ../templates/templ-components-classes.txt
 ../tools/crossbrowser-spike/package-lock.json
 ../tools/crossbrowser-spike/package.json
+../vendor/github.com/larsartmann/templ-components
+../vendor/github.com/larsartmann/templ-components/layout/styles/templ-components.css
 ./templ-components-classes.txt
 ./templ-components-theme.css
+./templ-components.css
 .232.009.344.026m-16.5
 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26
 .414-.168.75-.375.75s-.375-.336-.375-.75.168-.75.375-.75.375.336.375.75zm-.375
@@ -1216,6 +1226,7 @@
 .backdrop-blur-xs
 .basis-full
 .bg-accent-100
+.bg-accent-400
 .bg-accent-50
 .bg-accent-500
 .bg-accent-600
@@ -1371,6 +1382,7 @@
 .font-extrabold
 .font-medium
 .font-mono
+.font-normal
 .font-sans
 .font-semibold
 .from-blue-600
@@ -1707,6 +1719,7 @@
 .tc-log-line:nth-child
 .tc-menu-close
 .tc-menu-open
+.tc-modal
 .tc-prose
 .tc-prose.
 .tc-prose:where
@@ -1877,7 +1890,6 @@
 /photo-480w.jpg
 /photo-800w.jpg
 /stylable-select
-/templates/templ-components-classes.txt
 0-.676-.186-.959-.401a1.647
 0-.964-.078-1.423-.23l-3.114-1.04a4.501
 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52
@@ -2258,6 +2270,8 @@
 [--all]
 [--css
 [--dark]
+[--dir
+[--force]
 [--icons]
 [--list-deps]
 [--motion]
@@ -2349,6 +2363,7 @@
 [hidden]:where
 [hx-indicator]
 [hx-indicator]:
+[p-4]
 [popover]::backdrop
 [popover]:not
 [popover]:popover-open
@@ -2447,6 +2462,7 @@ advance:
 advanced-filters
 advisory:
 affordances:
+against:
 alert-
 alert_dismissible
 alert_error
@@ -2539,6 +2555,7 @@ area_chart_single_series
 area_chart_smooth
 area_chart_with_dots
 args:
+args[i-1]
 aria-activedescendant
 aria-atomic
 aria-autocomplete
@@ -2565,6 +2582,7 @@ aria-labels
 aria-live
 aria-modal
 aria-orientation
+aria-pressed
 aria-progressbar-name
 aria-prohibited-attr
 aria-required
@@ -3080,6 +3098,7 @@ bottom:30.0%
 bottom:calc
 bottom][data-tc-align
 bound-signal
+boundary:
 bounds:
 box-shadow
 box-shadow:
@@ -3201,6 +3220,7 @@ caret-blue-600
 caret-color:var
 carousel_basic
 carousel_go.go
+carrier:
 case-insensitive
 case-insensitively
 case:
@@ -3308,6 +3328,7 @@ cloud:
 cmd/tc/_sources
 cmd/tc/_sources/ignored.go
 cmd/tc/_sources/starter
+cmd/tc/_sources/starter/%s
 cmd/tc/_sources/starter/styles.css
 cmd/tc/_sources/starter/templ-components-theme.out.css
 co-exist
@@ -3384,6 +3405,7 @@ common-subset
 compact-id
 compact_format
 compile-time
+compiles:
 complete-pair
 complete:
 completely-unknown-status
@@ -3475,6 +3497,7 @@ conventions_test.go
 converted:
 cookie-driven
 copied:
+copies:
 copy-and-default
 copy-as-link
 copy-btn
@@ -3488,6 +3511,7 @@ copy_button_label_class
 corner-shape
 corner-shape:
 corner-shape:squircle
+corpus:
 correction:
 correctly:
 count-1
@@ -3576,6 +3600,7 @@ custom-property
 custom-trigger
 custom.css:
 custom.css:%d:
+custom:
 custom_icon.templ
 cut:
 d-attribute
@@ -3592,6 +3617,7 @@ dark:accent-blue-400
 dark:bg-[radial-gradient
 dark:bg-accent-400
 dark:bg-accent-500
+dark:bg-accent-600
 dark:bg-accent-900/20
 dark:bg-accent-900/30
 dark:bg-amber-400
@@ -3654,6 +3680,7 @@ dark:bg-yellow-400
 dark:bg-yellow-900/30
 dark:block
 dark:border-accent-400
+dark:border-accent-500
 dark:border-accent-800
 dark:border-amber-800
 dark:border-b-gray-700
@@ -3698,6 +3725,7 @@ dark:focus-visible:outline-blue-500
 dark:focus-visible:outline-green-400
 dark:focus-visible:outline-red-400
 dark:focus-visible:outline-red-500
+dark:focus-visible:outline-white
 dark:focus-visible:ring-accent-400
 dark:focus-visible:ring-blue-400
 dark:focus-visible:ring-blue-500
@@ -3720,6 +3748,7 @@ dark:group-hover:text-blue-400
 dark:hidden
 dark:hover:
 dark:hover:bg-accent-400
+dark:hover:bg-accent-700
 dark:hover:bg-amber-900/20
 dark:hover:bg-blue-400
 dark:hover:bg-blue-600
@@ -3836,9 +3865,12 @@ data-[tc-palette-hidden
 data-action
 data-allow-duplicate
 data-article
+data-attr:aria-pressed
+data-attr:data-class
 data-bind
 data-bind:value
 data-cf
+data-class
 data-collapsible
 data-combobox
 data-combobox-input
@@ -3870,6 +3902,7 @@ data-mobile-menu-toggle
 data-nonce
 data-nonce.
 data-on
+data-on-click
 data-on-intersect
 data-on-intersect__half__exit
 data-on-intersect__once
@@ -3898,6 +3931,7 @@ data-signals
 data-slider-value
 data-star-target
 data-state
+data-status
 data-table
 data-tc-accordion
 data-tc-align
@@ -4012,6 +4046,7 @@ datastar-polled-stats
 datastar-sdk-script
 datastar-selector
 datastar-selector/datastar-mode
+datastar-signal-chip
 datastar-signals
 datastar-slow-action-result
 datastar-sse-errors
@@ -4141,6 +4176,7 @@ dir:
 direct:
 direct[1:]
 directions:
+directive:
 directory-parameterized
 directory:
 dirty_guard_script
@@ -4297,6 +4333,7 @@ document-text:
 document:
 documented-defaults
 does-not-exist
+does:
 dominant-baseline
 donut:
 dot:
@@ -4454,6 +4491,8 @@ exclusive:
 exempt:
 exhaustive-clear
 exhaustive:
+exhaustruct_v5
+exist:
 existed:
 exists:
 exit-code
@@ -4583,6 +4622,7 @@ filterbar-sort
 filterbar-status
 filters:
 finding-count
+findings:
 fire-once
 fire:
 fires:
@@ -4630,6 +4670,7 @@ focus-visible:outline
 focus-visible:outline-2
 focus-visible:outline-accent-600
 focus-visible:outline-amber-600
+focus-visible:outline-black
 focus-visible:outline-blue-600
 focus-visible:outline-green-600
 focus-visible:outline-offset-2
@@ -4686,6 +4727,7 @@ font-feature-settings:inherit
 font-feature-settings:var
 font-medium
 font-mono
+font-normal
 font-semibold
 font-size
 font-size:
@@ -4729,6 +4771,7 @@ footer_basic
 footgun:
 for:
 force-hides
+force:
 forced-colors
 forced-colors:
 forced-colors:active
@@ -4848,7 +4891,7 @@ github.com/larsartmann/go-error-family
 github.com/larsartmann/templ-components
 github.com/larsartmann/templ-components/
 github.com/larsartmann/templ-components/charts/echarts
-github.com/larsartmann/templ-components/cmd/tc-css
+github.com/larsartmann/templ-components/cmd/tc
 github.com/larsartmann/templ-components/cmd/tc@latest
 github.com/larsartmann/templ-components/datastar
 github.com/larsartmann/templ-components/display
@@ -4871,6 +4914,7 @@ github.com/larsartmann/templ-components/utils/wire
 given-name
 global_error_handling
 global_error_handling_custom
+globally:
 globe-americas:
 go-back
 go-cqrs-lite
@@ -4989,6 +5033,7 @@ hamburger-breakpoint
 hand-built
 hand-compose
 hand-copied
+hand-curated
 hand-edit
 hand-edited
 hand-editing
@@ -5087,6 +5132,7 @@ hover-only
 hover-revealed
 hover-triggered
 hover/focus-activated
+hover:
 hover:bg-[var
 hover:bg-accent-500
 hover:bg-accent-700
@@ -5202,6 +5248,7 @@ icon-tile
 icon:
 icon_paths.go
 icons-all
+icons-only
 icons-sourced
 icons/icon_paths.go
 icons/icon_paths.go:
@@ -5229,6 +5276,7 @@ img.shields.io/badge/version-v
 imgs.length-1
 immediately-invoked
 import-cycle
+imports:
 in-
 in-content
 in-domain
@@ -5301,6 +5349,7 @@ input_classes.go
 input_error
 input_group_both
 input_stacked_full
+inputs:
 inset-0
 inset-block:0
 inset-e-0
@@ -5498,6 +5547,7 @@ lg:px-8
 lg:sticky
 lg:top-6
 lg_100_clamped
+library-owned
 library-relative
 library-side
 library:
@@ -5569,6 +5619,7 @@ list-style-type:disc
 list-style-type:none
 list-style:
 list-style:none
+list:
 list_note
 list_note_count
 list_note_range
@@ -5924,6 +5975,7 @@ ms-/me-/ps-/pe-/text-start/text-end/border-s-/border-e-
 ms-/me-/start-0/end-0
 ms-/me-/text-start
 ms-0.5
+ms-1.5
 ms-2
 ms-3
 ms-4
@@ -6045,6 +6097,7 @@ navigation:
 navigation:auto
 navigation_test
 near-black
+needs:
 negative-path
 negative-tested
 nested_test
@@ -6269,6 +6322,8 @@ option:focus
 option:hover
 option:where
 optional:
+opts.scaffold:
+opts:
 order:
 ordering:
 original-position
@@ -6536,6 +6591,8 @@ pill-1
 pill-2
 pill-shaped
 pin:
+pinned-version
+pins:
 pipeline-portals
 pipeline:
 pitch:
@@ -6557,6 +6614,7 @@ plan-pro
 playground:
 playwright-core
 playwright-driver
+plumbing:
 plus:
 pnpm-style
 point:
@@ -6666,6 +6724,7 @@ progress.tc-progress
 progress.tc-progress::-moz-progress-bar
 progress.tc-progress::-webkit-progress-bar
 progress.tc-progress::-webkit-progress-value
+project:
 projection-health
 promise:
 proof-of-concept
@@ -6689,6 +6748,7 @@ ps-5
 pseudo-class
 pseudo-element
 pseudo-elements
+pseudo-version
 pt-1
 pt-2
 pt-3
@@ -6779,6 +6839,7 @@ re-defined
 re-derives
 re-dispatch
 re-downloads
+re-emitted
 re-enable
 re-enablement.
 re-enables
@@ -6818,6 +6879,7 @@ re-skins
 re-submit
 re-submits
 re-targets
+re-theme
 re-theme.
 re-verify.
 re-wire
@@ -6844,6 +6906,7 @@ recorded_commit
 red-400
 redirect:
 reduced-motion
+references:
 regex-literal
 region-merge
 region:
@@ -6876,6 +6939,7 @@ rendered:
 rendering:
 replace-directives
 replace-stripped
+replace:
 repo-local
 repo-relative
 repo-root
@@ -6883,6 +6947,7 @@ repo-root-relative
 repo-wide
 repo:
 reported:
+repository:
 req_8fk2m1
 request-body
 request-response
@@ -6911,6 +6976,7 @@ results-region
 retries-failed
 retry-btn
 retry/stale-session
+returns:
 reveal-threshold
 rg-1
 rg-plan
@@ -7006,7 +7072,6 @@ rule:
 run:
 rune-safe
 runs:
-runtime-assembled
 runtime-composed
 runtime-facts
 runtime-internal
@@ -7035,6 +7100,7 @@ save-result
 save-style
 saving-overlay
 sb-1
+scaffold:
 scale-110
 scale:
 scale:.3
@@ -7251,10 +7317,12 @@ sign-in.
 sign-in:
 sign-up
 signal:
+signal_chip.go
 signals-patch
 signed-in
 silent-failure
 silently-missing
+silently:
 simple-1
 simple-card
 simple-nav
@@ -7298,6 +7366,7 @@ skeleton_card_grid
 skeleton_group
 skeleton_text
 skip-link
+skipped:
 slate-100
 slate-400
 slate-700
@@ -7410,6 +7479,7 @@ star:
 start-0
 start-1
 start-aligned
+starter:
 stat-
 stat-1
 stat-card
@@ -7537,6 +7607,7 @@ sweep:
 sweeps:
 switching:
 sync:
+synced:
 syntax-highlight.
 syntax:
 system-color
@@ -7579,8 +7650,12 @@ tailwind-merge
 tailwind-merge-go
 tailwind-merge-go.
 tailwind-merge.
+tailwindcss:
 target-size
 target:
+target[:cut]
+task-filter-chips
+task-filter-list
 tc-
 tc-%s-%d-%d
 tc-%s-%x
@@ -7673,26 +7748,29 @@ tc-sidebar-w-md
 tc-sidebar-w-sm
 tc-slot-label
 tc-squircle
-tc-success
 tc-tab-
 tc-toast-
 tc-toast-container
 tc-vt-fade-in
 tc-vt-fade-out
 tc:
+tc:sync
 tc_demo_csrf
 td:where
 tel-national
 templ-block
 templ-components
+templ-components-classes.txt
 templ-components-theme.css
 templ-components-theme.out.css
 templ-components.
+templ-components.css
 templ-function
 templ-generate
 templ-less
 templ-side
 templ:
+templates/:
 templates/custom.css:
 templates/templ-components-classes.txt
 templates/templ-components-theme.css
@@ -7860,6 +7938,7 @@ text-yellow-700
 text-yellow-800
 text/event-stream
 text:
+text[i:]
 textarea-bio
 textarea:autofill
 textarea:user-invalid
@@ -7906,6 +7985,7 @@ title:
 titled-modal
 titled-modal-title
 to-indigo-500
+to:
 toast-
 toast-1
 toast-success
@@ -7935,6 +8015,7 @@ tone_adapters_test.go
 tone_test
 toneless:
 too:
+tooling:
 tools/crossbrowser-spike/package.json
 tooltip:
 tooltip_bottom
@@ -8093,6 +8174,7 @@ unknown-column-404
 unknown-random
 unknown-status
 unknown-value
+unreadable:
 unsafe-eval
 unsafe-inline
 unsaved-changes
@@ -8100,6 +8182,7 @@ unsorted:
 unstyled:
 until-found]
 untouched:
+up-to-date
 uppercase
 url:
 us-east
@@ -8133,9 +8216,11 @@ utility:
 utils/tone/doc_sync_test.go
 utils_test
 v-prefixed
+v0.0.0-00010101000000-000000000000
 v1.6.0:
 v2-compatible
 v2.0:
+v4:
 v[:i]
 val-summary
 valid-looking
@@ -8156,6 +8241,9 @@ vars:
 vbscript:
 vector-effect
 vendor/node_modules
+vendor:
+vendored:
+verb:
 verbatim-wrap
 verdict:
 version-shaped.
@@ -8311,6 +8399,7 @@ wire-upload-out
 wire-validate-out
 wire_test
 wired-only
+wiring.corpus:
 wiring:
 wirings:
 with-nonce
@@ -8330,6 +8419,7 @@ wrapper:
 wrench:
 write-error
 write:
+writes:
 writing-direction
 written:
 wrong-icon
@@ -8354,6 +8444,7 @@ y-axis
 y-domain
 y:
 you-have-seen-it-all
+yours:
 z-10
 z-20
 z-40
