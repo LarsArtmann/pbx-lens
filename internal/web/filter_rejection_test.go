@@ -106,51 +106,64 @@ func TestExportFilterRejectionShipsSafeJSON(t *testing.T) {
 				t.Fatalf("GET %s: parseFilters accepted the filter, so the case pins nothing", path)
 			}
 
-			raw := err.Error()
 			logged = nil
-
-			status, body, header := getWithHeaders(t, mux, path)
-			if status != http.StatusBadRequest {
-				t.Errorf("GET %s status = %d, want 400 (body: %s)", path, status, body)
-			}
-
-			if strings.Contains(body, raw) {
-				t.Errorf("GET %s body leaks the raw error: %q", path, body)
-			}
-
-			var rejection struct {
-				Error  string `json:"error"`
-				Family string `json:"family"`
-				Code   string `json:"code"`
-			}
-
-			if unmarshalErr := json.Unmarshal([]byte(body), &rejection); unmarshalErr != nil {
-				t.Errorf("GET %s body is not the JSON error shape: %v (body: %q)", path, unmarshalErr, body)
-
-				continue
-			}
-
-			if rejection.Error != badFilterMsg {
-				t.Errorf("GET %s error = %q, want exactly the crafted message", path, rejection.Error)
-			}
-
-			if rejection.Family != "rejection" || rejection.Code != filter.code {
-				t.Errorf("GET %s family/code = %q/%q, want rejection/%s",
-					path, rejection.Family, rejection.Code, filter.code)
-			}
-
-			if contentType := header.Get("Content-Type"); !strings.HasPrefix(contentType, "application/json") {
-				t.Errorf("GET %s Content-Type = %q, want application/json: a rejected %s export is an error, not an artifact",
-					path, contentType, route.format)
-			}
-
-			if disposition := header.Get("Content-Disposition"); disposition != "" {
-				t.Errorf("GET %s offers a rejected export as a download: %q", path, disposition)
-			}
-
-			if len(logged) != 1 || logged[0][0] != raw {
-				t.Errorf("GET %s logged %v, want one record carrying the raw error", path, logged)
-			}
+			assertExportFilterRejection(t, mux, path, route.format, filter.code, err.Error())
+			assertOneLogRecord(t, path, &logged, err.Error())
 		}
+	}
+}
+
+// assertExportFilterRejection fetches one rejected export and pins the
+// response: 400, the JSON error shape with only crafted text, no download
+// offered.
+func assertExportFilterRejection(t *testing.T, mux *http.ServeMux, path, format, code, raw string) {
+	t.Helper()
+
+	status, body, header := getWithHeaders(t, mux, path)
+	if status != http.StatusBadRequest {
+		t.Errorf("GET %s status = %d, want 400 (body: %s)", path, status, body)
+	}
+
+	if strings.Contains(body, raw) {
+		t.Errorf("GET %s body leaks the raw error: %q", path, body)
+	}
+
+	var rejection struct {
+		Error  string `json:"error"`
+		Family string `json:"family"`
+		Code   string `json:"code"`
+	}
+
+	if unmarshalErr := json.Unmarshal([]byte(body), &rejection); unmarshalErr != nil {
+		t.Errorf("GET %s body is not the JSON error shape: %v (body: %q)", path, unmarshalErr, body)
+
+		return
+	}
+
+	if rejection.Error != badFilterMsg {
+		t.Errorf("GET %s error = %q, want exactly the crafted message", path, rejection.Error)
+	}
+
+	if rejection.Family != "rejection" || rejection.Code != code {
+		t.Errorf("GET %s family/code = %q/%q, want rejection/%s", path, rejection.Family, rejection.Code, code)
+	}
+
+	if contentType := header.Get("Content-Type"); !strings.HasPrefix(contentType, "application/json") {
+		t.Errorf("GET %s Content-Type = %q, want application/json: a rejected %s export is an error, not an artifact",
+			path, contentType, format)
+	}
+
+	if disposition := header.Get("Content-Disposition"); disposition != "" {
+		t.Errorf("GET %s offers a rejected export as a download: %q", path, disposition)
+	}
+}
+
+// assertOneLogRecord pins that the raw error reached the server log exactly
+// once: the caller's own value is diagnostics, never a response body.
+func assertOneLogRecord(t *testing.T, path string, logged *[][]any, raw string) {
+	t.Helper()
+
+	if len(*logged) != 1 || (*logged)[0][0] != raw {
+		t.Errorf("GET %s logged %v, want one record carrying the raw error", path, *logged)
 	}
 }
