@@ -20,6 +20,18 @@ v0.1.0 is the first tagged release (2026-10-12); new work lands under Unreleased
 - `internal/query` has an import guard: no production file may import
   `net/http`, pinning the 2026-11-20 query/web split the way the
   web-to-ingest edge is pinned.
+- Bad call-list filters are answered by the family error writer on
+  every surface: the list page, the staleness fragment and both export
+  formats now ship crafted safe text (a JSON `{error, family, code}`
+  body on `/api/export.*`) instead of `err.Error()` behind a bare 400
+  (`TestListFilterRejectionShipsSafeText`,
+  `TestExportFilterRejectionShipsSafeJSON`).
+- Docs brought back to code truth: DOMAIN_LANGUAGE (9 citations
+  re-anchored, erraudit posture recorded), http-stack (route table, ETag
+  and endpoints pins, OIDC lane, static-asset cache rule),
+  templ-components adoption map (errors.go and amber rows), buildflow
+  gate (advisory vs fatal), gotchas (annotate-directory quirk), and a
+  go-etag accounting note in the library report.
 - Backlog errata: the DOMAIN_LANGUAGE where-used sweep (done 2026-11-22,
   re-verify owed after `/endpoints`) and the ops `<dl` double-space row
   (already single-spaced) are closed; the `parseFilters` row cites
