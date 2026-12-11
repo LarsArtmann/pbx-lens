@@ -321,6 +321,14 @@ type listStaleness struct {
 	stale    bool
 }
 
+// badFilterMsg is the client-facing text for a rejected call-list filter: it
+// restates the accepted shapes rather than err.Error(), because the family
+// writer ships only crafted text (the raw error, with its family and code
+// prefix and the caller's own value, goes to the server log instead).
+const badFilterMsg = "invalid call-list filter: direction is inbound or outbound, ai is yes or no, " +
+	"from/to/before/after take a YYYY-MM-DD or RFC3339 date, and number is a single number; " +
+	"the detail is in the server log"
+
 // queryListStaleness is the shared body of the list page and its polled
 // staleness region: parse the filters, read the page under the "query"
 // Server-Timing span, and derive the banner inputs. Bad filters and index
@@ -329,7 +337,7 @@ type listStaleness struct {
 func (s *server) queryListStaleness(w http.ResponseWriter, r *http.Request) (listStaleness, bool) {
 	filters, err := parseFilters(r)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		s.writeIndexError(w, r, err, http.StatusBadRequest, badFilterMsg, false)
 
 		return listStaleness{}, false
 	}
