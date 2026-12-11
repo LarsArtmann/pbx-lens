@@ -20,7 +20,9 @@ deadline truncated both (`StreamExportCalls` honors ctx; the WAV proxy
 builds its upstream request on `r.Context()`).
 
 ExtraMiddlewares, in strict order (Server-Timing left this list on the
-appkit v0.12 bump — it is the default stack's outermost entry, ABOVE these):
+appkit v0.12 bump — it is the default stack's outermost entry, ABOVE these;
+the opt-in CSP nonce and report-only middlewares from the CSP section ride
+between SecurityHeaders and Compression):
 
 1. **auth** — the identity session gate when `-auth-db` is set (2026-11-11
    usermgmt adoption; the htpasswd middleware it replaced is gone from the
@@ -37,7 +39,10 @@ appkit v0.12 bump — it is the default stack's outermost entry, ABOVE these):
    trusted LAN becomes the operator. WebAuthn needs a secure context
    (HTTPS or localhost); `-auth-rpid`/`-auth-origin` override the derived
    RPID/origin (IP/localhost listen addresses derive `localhost`, since
-   go-webauthn refuses an IP RPID at construction). Identity projections
+   go-webauthn refuses an IP RPID at construction). An optional Pocket ID
+   SSO lane (the `-auth-oidc-*` flags) rides `/auth/oauth/pocketid/*`
+   beside the passkey panel: lazy IdP discovery (an outage costs a login,
+   never the boot) and a fail-closed group allowlist. Identity projections
    join `/health/ready` (live/stopped ready; backoff/draining/failed not).
    Without `-auth-db` the serve runs unauthenticated — the localhost dev
    posture the probes rely on. CSRF (httputil/nosurf, `X-Csrf-Token`
@@ -64,7 +69,9 @@ appkit v0.12 bump — it is the default stack's outermost entry, ABOVE these):
    library constructor was adopted 2026-11-04 (the pre-constructor hand-wrap
    around `WrapServerTiming` was deleted then — one wrapper, the library's).
    Gating decision: UNCONDITIONAL — the serve UI is single-operator behind the
-   identity session gate (login is the operator's own passkey), the header's
+   identity session gate (login is the operator's own passkey, or the
+   group-gated Pocket ID SSO lane when `-auth-oidc-issuer` is set), the
+   header's
    timing detail is accepted leak surface, and the
    probes pin header presence; if a public route ever appears,
    `ServerTimingMiddlewareWhen(pred)` gates it per request at zero
@@ -92,7 +99,7 @@ appkit v0.12 bump — it is the default stack's outermost entry, ABOVE these):
 - prefix `/api/export.` + suffix `/recording` — unbounded streams must never
   be buffered for hashing.
 
-All four `ETagConfig` hooks are wired (pinned v0.6.1): `OnETagGenerated` /
+All four `ETagConfig` hooks are wired (pinned v0.6.2): `OnETagGenerated` /
 `On304` / `OnBufferOverflow` feed the `/api/ops` cache counters, and
 `OnError` (2026-11-04) counts post-commit write failures — a client gone
 mid-flush drops the buffered body after the header already committed,
@@ -101,9 +108,10 @@ unreportable through net/http, so the counter is the only witness
 
 ## Recording proxy: two bounded hops, unbounded body (T19 extraction, 2026-10-18)
 
-The recording proxy (`/recording` route, WAV with MP3 fallback) makes TWO
-upstream hops, both bounded by `web.DefaultUpstreamTimeout` (30 s; the serve
-flag `-recording-timeout` overrides): (1) the recording-metadata fetch
+The recording proxy (`GET /calls/{kind}/{id}/recording`, WAV with MP3
+fallback) makes TWO upstream hops, both bounded by
+`web.DefaultUpstreamTimeout` (30 s; the serve flag `-recording-timeout`
+overrides): (1) the recording-metadata fetch
 deadline and (2) the WAV response-headers deadline. The BODY then streams
 unbounded (WriteTimeout is NoTimeout by contract) — a slow download never
 trips the hop budget, and the Server-Timing metrics name each hop
@@ -118,14 +126,6 @@ no body metric) and by the fast-fail pair
 upstream fails fast without stretching the header budget. (2026-10-25:
 the doc previously named a `TestRecordingProxySlowUpstreamStaysBounded`
 that never existed; the claims are now pinned under their real names.)
-
-Auth adds no third hop (2026-11-12): the identity gate answers from the
-LOCAL session store — one indexed SQL read of the cookie's session row —
-before the first upstream hop, so the two-hop budget is unchanged under
-`-auth-db`; an unauthenticated request never reaches the recording
-handler at all (303 to `/login` for browsers, 401 for API clients), and
-the per-client-address recording throttle (429 + `Retry-After`, loopback
-exempt) sits behind the gate, so only authenticated peers can spend it.
 
 Auth adds no third hop (2026-11-12): the identity gate answers from the
 LOCAL session store — one indexed SQL read of the cookie's session row —
@@ -163,7 +163,7 @@ implicit 2 KiB sniffing buffer overshoots on big bodies — so `render` states
 the length explicitly before writing. The compression middleware then owns
 it: `httputil` v1.5.0 DELETES the handler-set length when it actually
 gzip-encodes and PRESERVES it on identity responses (verified in the module
-source before wiring). `TestCacheSemanticsHardening` pins both directions.
+source at v1.5.0 and re-verified at the current v1.9.1 pin). `TestCacheSemanticsHardening` pins both directions.
 
 ## Cache-Control: no-cache (2026-10-12)
 
@@ -172,7 +172,8 @@ carries `Cache-Control: no-cache`: browsers and htmx polls must revalidate
 (ETag → 304 when unchanged) instead of silently serving stale HTML. The
 header survives into go-etag's 304 because it is set before the first write;
 `assertConditionalGET(..., wantNoCache=true)` pins the contract on the 200
-AND the 304. Streams (export/recording) and the static asset opt out.
+AND the 304. Streams (export/recording) opt out; the static assets are not
+HTML but carry `no-cache` too and revalidate through the same ETag chain.
 
 ### The nav-id volatility trap (found live, 2026-10-15 — plan M8/F28)
 
@@ -185,16 +186,18 @@ per request → ETags never matched → every navigation and fragment poll was a
 full 200 (fragments dodge it only because they embed no nav). Measured:
 three consecutive `/` fetches carried three different ETags.
 
-Fix: the shell pins `BaseProps.ID: "pbx-lens-nav"` (EnsureID returns a
-non-empty id unchanged; it flows SimpleNav → Nav → mobile-menu). Verified
-live after the fix: `/`, `/app.css`, `/frag/dashboard` all 304 on
-If-None-Match, `no-cache` survives into the 304, and the skip policy still
-keeps `/frag/staleness` untagged. Pinned by
-`TestNavIDIsDeterministic` (random `tc-mobile-menu-<16-hex>` ids fail the
-build). UPSTREAM FILING CANDIDATE: the EnsureID-by-default random id makes
-EVERY consumer's page bodies volatile and defeats HTTP caching out of the
-box — deterministic-by-default (or a documented caching note) belongs
-upstream; evidence above.
+Fix, then resolution: the shell first pinned `BaseProps.ID: "pbx-lens-nav"`
+(EnsureID returns a non-empty id unchanged; it flows SimpleNav → Nav →
+mobile-menu), and the live probe then showed `/`, `/app.css`,
+`/frag/dashboard` all 304 on If-None-Match, `no-cache` surviving into the
+304, and the skip policy still keeping `/frag/staleness` untagged. On
+2026-11-20 the workaround retired: templ-components v1.27.x derives a
+CONTENT-HASHED mobile-menu id from the nav's props (`tc-n-<16-hex>`), so
+the nav renders deterministically with no shell pin. Pinned by
+`TestNavIDIsDeterministic` (rewritten 2026-11-20): it renders the page
+twice and fails if any `aria-controls` id varies between renders. The
+UPSTREAM FILING CANDIDATE is closed: deterministic-by-default now ships in
+the library itself; evidence above.
 
 Fragment Server-Timing budget (2026-10-15, empty-ish index, M8/F29):
 `/frag/dashboard` total ≈ 1.2 ms, `/frag/staleness` ≈ 0.5 ms — both orders
@@ -300,7 +303,7 @@ one — killing the process over it would only prolong the outage.
 ## Route table: `GET /endpoints` (2026-11-28)
 
 `http.ServeMux` cannot enumerate its patterns, so a hand-kept route list
-drifts. The seam is `github.com/larsartmann/httputil/endpoints` (v0.1.0):
+drifts. The seam is `github.com/larsartmann/httputil/endpoints` (v0.2.0):
 a `Registry` is the source of truth, and each route is declared through the
 package's `mount` helper (`internal/web/server.go`,
 `internal/identity/identity.go`), which mounts the handler AND records it
