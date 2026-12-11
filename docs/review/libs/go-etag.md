@@ -89,3 +89,9 @@ Score movement: **83/100 → 95/100**. Every applicable knob/area is now
 wired (`OnError`, `metrics.Attach`); the residual 5 is the standing
 `go-etag/client` Hold (Telnyx ETag emission unverified, window 2027-01)
 and the display-guard caveat rather than an unadopted capability.
+
+## pbx-lens usage note (2026-12-11)
+
+`HitRatio` is `NotModified / Generated` (`metrics.go:87-93`): 304s over tag-resolved responses, where a 304 replay re-fires `OnETagGenerated` and so joins the denominator (`TestETagMiddlewareCounters` pins a 200 plus its 304 replay to ratio 0.5; 0 until the first tag resolves).
+Not counted at all, so the ratio is not exact end-to-end cache accounting: the `skipBodyCaching` routes (`/frag/staleness`, `/api/freshness`, `/api/export.*`, `*/recording`; `caching.go:116-123`), non-GET/HEAD requests (passed straight through, server `etag.go:164`), and bodies past the 1 MiB buffer, which stream untagged and tick only `BufferOverflows`.
+Write failures sit outside the ratio in the local `writeErrors` atomic via `OnError` (`caching.go:97-103`), and that hook carries only `*errorfamily.Error` with no route or request context (filing planned).
