@@ -33,19 +33,7 @@ func newTestSystem(t *testing.T, observations ...calls.Observation) *system.Syst
 }
 
 func webObservation(nativeID string, started time.Time) calls.Observation {
-	return calls.Observation{
-		NativeID:     calls.NativeID(nativeID),
-		Kind:         calls.SourceTelnyxConversation,
-		Direction:    calls.DirectionOutbound,
-		StartedAt:    started,
-		DurationSecs: 42,
-		FromNumber:   "+17287289311",
-		ToNumber:     "+15555550123",
-		Transcript: []calls.TranscriptTurn{
-			{Role: "user", Text: "hello there"},
-			{Role: "assistant", Text: "how can I help"},
-		},
-	}
+	return querytest.Observation(nativeID, started)
 }
 
 // newTestServer builds a registered mux over a fresh in-memory index and

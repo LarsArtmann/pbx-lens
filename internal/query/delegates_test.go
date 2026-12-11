@@ -19,10 +19,6 @@ func newTestSystem(t *testing.T, observations ...calls.Observation) *system.Syst
 	return querytest.System(t, observations...)
 }
 
-func webObservation(nativeID string, started time.Time) calls.Observation {
-	return querytest.Observation(nativeID, started)
-}
-
 func aiCallFixture(nativeID string, started time.Time) (calls.Observation, calls.Observation) {
 	return querytest.AICallPair(nativeID, started)
 }
