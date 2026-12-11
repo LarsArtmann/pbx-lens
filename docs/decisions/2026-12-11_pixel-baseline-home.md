@@ -36,8 +36,7 @@ deliberately, never silently rotated; machine-local `~/lens-baselines/` gens are
    fonts are the real risk, so generate with the same chromium and font
    stack you diff against, treating font-mismatch alerts as env noise.
 6. **What stays machine-local: nothing durable.** Only scratch captures
-   (`--out /tmp/...`) and throwaway diffs; existing `~/lens-baselines` gens
-   are history, not authority.
+   (`--out /tmp/...`) and throwaway diffs; `~/lens-baselines` gens are history.
 
 ## Re-check trigger
 
