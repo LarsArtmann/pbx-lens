@@ -73,7 +73,7 @@ jobs:
           # tests landed, cmd 9.2% -> 27.6%): 2pts of headroom, not a chase
           # target. Fleet 80 stays the aspiration; raising further is an
           # owner call (answer sheet D-question, coverage floor).
-          COV=$(go tool cover -func=cover.out | grep total | awk '{print $3}' | sed 's/%//')
+          COV=$(go tool cover -func=cover.out | grep '^total:' | awk '{print $3}' | sed 's/%//')
           echo "total coverage: ${COV}%"
           rm -f cover.out
           if [ "$(echo "$COV < $MIN_COVERAGE" | bc -l)" = "1" ]; then
