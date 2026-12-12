@@ -222,11 +222,11 @@ func TestSkipBodyCachingCoversTheRouteTable(t *testing.T) {
 	}
 
 	patternMatches := routePattern.FindAllStringSubmatch(string(source), -1)
-	// 17 literal patterns (16 app routes + robots.txt); the four static
+	// 20 literal patterns (19 app routes + robots.txt); the four static
 	// assets are map-keyed and ride the /endpoints listing test instead.
-	if len(patternMatches) != 17 {
+	if len(patternMatches) != 20 {
 		t.Fatalf(
-			"route-table parse found %d literal patterns, want 17: Register no longer declares them as literal mount patterns; rework this guard",
+			"route-table parse found %d literal patterns, want 20: Register no longer declares them as literal mount patterns; rework this guard",
 			len(patternMatches),
 		)
 	}
@@ -240,7 +240,8 @@ func TestSkipBodyCachingCoversTheRouteTable(t *testing.T) {
 
 		path = wildcard.ReplaceAllString(path, "x")
 
-		return strings.HasPrefix(path, "/api/export.") ||
+		return strings.HasPrefix(path, "/recordings/file/") ||
+			strings.HasPrefix(path, "/api/export.") ||
 			strings.HasSuffix(path, "/recording") ||
 			path == "/frag/staleness" ||
 			path == "/api/freshness"
@@ -268,9 +269,9 @@ func TestSkipBodyCachingCoversTheRouteTable(t *testing.T) {
 		}
 	}
 
-	if streaming != 5 {
+	if streaming != 6 {
 		t.Errorf(
-			"parsed %d streaming/age routes, want 5 (staleness, freshness, 2 exports, recording) — the route table changed; review the skip predicate",
+			"parsed %d streaming/age routes, want 6 (staleness, freshness, 2 exports, recording, recordings file) — the route table changed; review the skip predicate",
 			streaming,
 		)
 	}

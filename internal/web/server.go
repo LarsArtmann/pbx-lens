@@ -187,6 +187,27 @@ func Register(mux *http.ServeMux, sys *system.System, opts Options, routes *endp
 		web.segmentPage,
 		"Per-number segment page: dashboard aggregates over its calls",
 	)
+	mount(
+		routes,
+		mux,
+		"GET /recordings",
+		web.recordingsBrowser,
+		"Recordings browser page: one directory of the recordings tree, subdirectories first",
+	)
+	mount(
+		routes,
+		mux,
+		"GET /recordings/{$}",
+		redirectTrailingSlash(recordingsRoutePath),
+		"Permanent redirect to /recordings",
+	)
+	mount(
+		routes,
+		mux,
+		"GET /recordings/file/{path...}",
+		web.recordingsFile,
+		"Recordings browser file stream: one file of the recordings tree (Range-capable)",
+	)
 
 	for route, asset := range staticRoutes {
 		mount(routes, mux, route, asset.serve, asset.summary)

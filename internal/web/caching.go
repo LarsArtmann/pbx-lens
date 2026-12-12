@@ -109,15 +109,17 @@ func ETagMiddleware(stats *CacheCounters, log func(msg string, args ...any)) htt
 }
 
 // skipBodyCaching excludes the routes where a body-hash ETag is wrong or
-// pointless: the two exports and the recording proxy stream unbounded (the
-// buffer must never engage), and the staleness fragment plus freshness
-// probe embed an age that changes on every response, so they could never
-// revalidate. Everything else is a stable-until-the-index-moves query.
+// pointless: the two exports, the recording proxy stream and the recordings
+// browser's file stream run unbounded (the buffer must never engage), and
+// the staleness fragment plus freshness probe embed an age that changes on
+// every response, so they could never revalidate. Everything else is a
+// stable-until-the-index-moves query.
 func skipBodyCaching(r *http.Request) bool {
 	path := r.URL.Path
 
 	return path == "/frag/staleness" ||
 		path == "/api/freshness" ||
 		strings.HasPrefix(path, "/api/export.") ||
+		strings.HasPrefix(path, recordingsFilePrefix) ||
 		strings.HasSuffix(path, "/recording")
 }
