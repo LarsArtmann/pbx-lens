@@ -177,7 +177,7 @@ func cliTemplates() map[string]errorfamily.MessageTemplate {
 			Fix:    "Run pbx-lens simulate -dest <number> [flags] <dialplan-dir> with exactly one directory, named last.",
 			WayOut: simulateHelpLine,
 		},
-		"lens.cli.bad_context": {
+		"lens.dialplan.bad_context": {
 			What:   "The -context value names a context the dialplan does not hold: {context}.",
 			Why:    "simulate routes the call through one existing context, and the dialplan directory holds only: {contexts}.",
 			Fix:    "Run pbx-lens simulate -dest <number> [-context <name>] <dialplan-dir> with one of those names, or leave -context out to enter on the context a real call would take.",

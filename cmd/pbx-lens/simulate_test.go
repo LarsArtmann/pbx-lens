@@ -216,15 +216,12 @@ func TestSimulateJSONLaneUSTollPassesTheUKCallerIDThrough(t *testing.T) {
 	}
 }
 
-// renderedLine renders a hand-built result through the text renderer and
-// returns the report.
+// renderedLine renders a hand-built result through the shared text renderer
+// and returns the report.
 func renderedLine(t *testing.T, result *dialplan.Result) string {
 	t.Helper()
 
-	var builder strings.Builder
-	writeSimulationText(&builder, result)
-
-	return builder.String()
+	return dialplan.Report(result)
 }
 
 func TestSimulateTextRendersEveryOutcomeEnding(t *testing.T) {
@@ -409,7 +406,11 @@ func TestSimulateRejectsBadInput(t *testing.T) {
 		{"no destination", []string{}, "lens.cli.missing_dest"},
 		{"destination without a directory", []string{"-dest", "1000"}, "lens.cli.bad_args"},
 		{"two directories", []string{"-dest", "1000", "testdata/dialplan", "testdata/dialplan"}, "lens.cli.bad_args"},
-		{"unknown context", []string{"-dest", "1000", "-context", "nope", "testdata/dialplan"}, "lens.cli.bad_context"},
+		{
+			"unknown context",
+			[]string{"-dest", "1000", "-context", "nope", "testdata/dialplan"},
+			"lens.dialplan.bad_context",
+		},
 		{
 			name: "impossible time",
 			args: []string{"-dest", "1000", "-when", "2026-13-99T99:99", "testdata/dialplan"},

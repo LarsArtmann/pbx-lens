@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"maps"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -63,6 +64,75 @@ type Result struct {
 	Trace             []TraceEntry      `json:"trace"`
 	Outcome           Outcome           `json:"outcome"`
 	Variables         map[string]string `json:"variables"`
+}
+
+// DefaultTollAllow presets the channel variable the generated dialplan's
+// toll-allowance conditions read when the caller sets none, matching what
+// a real call carries.
+const DefaultTollAllow = "domestic,local,international"
+
+// SimulateInput is one operator's description of a dry-run as typed on any
+// surface (the simulate verb, the /simulate page): the time as text (empty
+// is now), the context by name (empty is the realistic one), the channel
+// variables the call starts with, and the digit fed to the first IVR menu.
+type SimulateInput struct {
+	Destination string
+	Context     string
+	When        string
+	Variables   map[string]string
+	IVRInput    string
+	// NoDefaultVariables leaves toll_allow unset when Variables names it
+	// none; otherwise DefaultTollAllow is preset, as on a real call.
+	NoDefaultVariables bool
+}
+
+// Request validates an input and turns it into the engine's request. A
+// time of the wrong shape and a context the dialplan does not hold are
+// operator input errors (lens.dialplan.bad_time, lens.dialplan.bad_context);
+// the input's variable map is never written to.
+func (d *Dialplan) Request(input SimulateInput) (Request, error) {
+	variables := maps.Clone(input.Variables)
+	if variables == nil {
+		variables = map[string]string{}
+	}
+
+	if !input.NoDefaultVariables {
+		if _, has := variables["toll_allow"]; !has {
+			variables["toll_allow"] = DefaultTollAllow
+		}
+	}
+
+	at := time.Now().UTC()
+
+	if input.When != "" {
+		parsed, err := ParseWhen(input.When)
+		if err != nil {
+			return Request{}, err
+		}
+
+		at = parsed
+	}
+
+	entryContext := input.Context
+	if entryContext == "" {
+		entryContext = d.EntryContext(input.Destination)
+	}
+
+	// An unknown context is an input mistake the operator must fix, so it
+	// fails loudly instead of rendering a refused run.
+	if !slices.Contains(d.Contexts(), entryContext) {
+		return Request{}, errorfamily.NewRejection("lens.dialplan.bad_context", "unknown context "+entryContext).
+			WithContext("context", entryContext).
+			WithContext("contexts", strings.Join(d.Contexts(), ", "))
+	}
+
+	return Request{
+		Destination: input.Destination,
+		Context:     entryContext,
+		Variables:   variables,
+		At:          at,
+		IVRInput:    input.IVRInput,
+	}, nil
 }
 
 // Simulate runs one call through the dialplan. A destination outside the
