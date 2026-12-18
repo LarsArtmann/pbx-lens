@@ -9,8 +9,8 @@ import errorfamily "github.com/larsartmann/go-error-family"
 // templates below are the operator-facing text for the codes the
 // identity-export verb can raise, plus the output-path code it shares with
 // backup, the backup's own codes, the purge and retention codes, and the
-// simulate codes. Every other lens.* code still takes that fallback;
-// TODO_LIST tracks registering the rest here.
+// simulate codes. Every other lens.* code still takes that fallback; the
+// repository's task list tracks which ones are still to be registered.
 
 // errMissingAuthDB rejects an identity-reading verb invoked without -auth-db.
 func errMissingAuthDB(verb string) error {
