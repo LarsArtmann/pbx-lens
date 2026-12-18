@@ -24,7 +24,10 @@ composition root + metaengine sqlite engine).
 
 Core ingest, enrichment (cost + AI insight summaries), and the read-only
 analytics surface (list, detail, FTS search, dashboard, `/ops`, streaming
-export) all work; Telnyx ingest is live-proven (8 real conversations
+export) all work, and so do the operator surfaces the telephony stack's
+Python window served before: PBX health on `/ops`, the `/simulate`
+dialplan dry-run and the `/recordings` browser. Telnyx ingest is
+live-proven (8 real conversations
 double-ingested with zero duplicate events). The dashboard is the current
 analytics front door: volume, duration distribution, weekday×hour density,
 AI/human mix, and MOS, all filterable by window. Deeper analytics
@@ -224,8 +227,8 @@ the view stays purged. Full erasure remains the disposable-DB move: drop
 the file and re-ingest. `-json` turns both the dry run and the applied
 purge into machine-readable reports for automation.
 
-**Alerting recipe (ops/retention visibility):** two health facts live in
-different places, and both belong in your alerter.
+**Alerting recipe (ops/retention visibility):** three health facts live in
+different places, and all belong in your alerter.
 
 - _Is the poller alive?_ `GET /api/ops` (same auth as the UI) answers
   `last_pass_age_seconds`; alert when it exceeds a few poll intervals:
@@ -247,6 +250,17 @@ different places, and both belong in your alerter.
   systemctl list-timers --no-pager | grep pbx-lens-purge   # timer armed + next run
   journalctl -u pbx-lens-purge.service --since -7d         # last pass + its report
   ```
+
+- _Is the PBX itself healthy?_ `GET /api/pbx-health` (same auth) reports
+  the sofia profiles, the gateways, the watched systemd units and the TLS
+  certificate; alert when the headline flips (serve needs
+  `-esl-password-file`, otherwise the route answers 503):
+
+  ```console
+  curl -fsS -u ops:… https://lens.internal/api/pbx-health | jq -e '.ok'
+  ```
+
+  `/ops` shows the same four cards, refreshed every 15 seconds.
 
 ### Back up the index
 
