@@ -7,6 +7,26 @@ v0.1.0 is the first tagged release (2026-10-12); new work lands under Unreleased
 
 ## [Unreleased]
 
+### Fixed — 2026-12-18 (third hash-sweep repair + the missing guard)
+
+- **The devShell builds again.** The daemon's hash sweep blanked BOTH
+  cqrs-lint slots a third time (2026-12-16) and then wrote the ROOT
+  vendor hash into cqrs-lint's own slot. Both flake.nix pins are
+  restored to the build-surfaced values (`BH3IG…`, `jTwZn…`), each
+  proven live by the FOD mismatch before landing.
+- **The hash slots are now guarded at HEAD, not at build time.**
+  `scripts/check-vendor-hash-refusal.sh` statically scans flake.nix's
+  hash assignments and vendorHash.nix for sentinel/fake/empty values
+  and fails loudly with file:line before anything builds; a
+  `--self-test` arm pins every poison shape against planted fixtures
+  (and proves comment prose does not false-positive).
+
+### Added — 2026-12-18
+
+- The /ops identity card surfaces `pbx-lens identity-export` as an
+  "Account export" row (the operator's discovery surface; the JSON is
+  a record, not a restore path).
+
 ### Fixed — 2026-12-11 (build truth, security posture, backlog errata)
 
 - **The devShell builds again.** The daemon's hash sweep had blanked the
