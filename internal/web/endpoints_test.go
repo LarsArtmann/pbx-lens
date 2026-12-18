@@ -30,6 +30,7 @@ func webRouteTable() []string {
 		"GET /api/export.jsonl",
 		"GET /api/freshness",
 		"GET /api/ops",
+		"GET /api/pbx-health",
 		"GET /app.css",
 		"GET /calls/{kind}/{id}",
 		"GET /calls/{kind}/{id}/recording",
@@ -38,6 +39,7 @@ func webRouteTable() []string {
 		"GET /endpoints",
 		"GET /favicon.svg",
 		"GET /frag/dashboard",
+		"GET /frag/pbx-health",
 		"GET /frag/staleness",
 		"GET /login",
 		"GET /ops",
@@ -49,6 +51,7 @@ func webRouteTable() []string {
 		"GET /search",
 		"GET /search/{$}",
 		"GET /segments/{number}",
+		"GET /simulate",
 		"GET /static/htmx.min.js",
 		"GET /static/recent-views.js",
 	}

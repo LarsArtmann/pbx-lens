@@ -41,7 +41,10 @@ type opsSnapshot struct {
 	// tests, so the card stays deterministic).
 	Coverage    []query.CoverageRow
 	CoverageNow time.Time
-	Wired       bool
+	// PBXHealth says a health probe is wired, so the page embeds its polled
+	// region above the index cards (an unwired boot shows no region).
+	PBXHealth bool
+	Wired     bool
 }
 
 // opsScanFailure names one failed ops scan in the /api/ops payload: which
@@ -130,6 +133,7 @@ type opsWireSource struct {
 func (s *server) collectOps(ctx context.Context) opsSnapshot {
 	snap := opsSnapshot{
 		Wired:     s.ops != nil || s.cache != nil,
+		PBXHealth: s.pbxHealth != nil && s.pbxHealth.Configured(),
 		Retention: s.collectRetention(ctx),
 	}
 

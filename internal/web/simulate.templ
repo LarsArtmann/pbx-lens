@@ -1,0 +1,117 @@
+package web
+
+import (
+	"github.com/larsartmann/templ-components/display"
+	"github.com/larsartmann/templ-components/feedback"
+	"github.com/larsartmann/templ-components/forms"
+	"github.com/larsartmann/templ-components/layout"
+)
+
+// simulateRoute is the dialplan simulator page: the operator dials one call
+// through the generated dialplan and reads what FreeSWITCH would do, the
+// same report the simulate verb prints. Nothing is dialled and nothing is
+// changed; configuration stays in Nix.
+templ simulateRoute(nonce string, csrf string, authed bool, view simulateView) {
+	@shell(nonce, csrf, authed, "Simulate a call (pbx-lens)", "/simulate") {
+		@display.PageHeader(display.PageHeaderProps{
+			Title:    "Simulate a call",
+			Subtitle: "Dry-run one call through the generated dialplan. Nothing is dialled and nothing is changed.",
+		})
+		@layout.Stack(layout.StackProps{Gap: layout.StackGapLG}) {
+			@simulateFormCard(nonce, view)
+			if view.problem != "" {
+				@feedback.Alert(feedback.AlertProps{
+					Type:    feedback.FeedbackError,
+					Title:   "The call was not simulated",
+					Message: view.problem,
+				})
+			}
+			if view.report != "" {
+				@simulateResultCard(view)
+			}
+		}
+	}
+}
+
+// simulateFormCard is the form: a plain GET form, so it works without
+// scripts and every answer is a link the operator can keep or share.
+templ simulateFormCard(nonce string, view simulateView) {
+	@display.Card(display.CardProps{Title: "The call", TitleTag: display.HeadingTagH2}) {
+		@forms.Form(forms.FormProps{Action: "/simulate", Method: forms.FormGet, Nonce: nonce}) {
+			@forms.Input(forms.InputProps{
+				Name:        "dest",
+				Type:        forms.InputTel,
+				Label:       "Destination",
+				Value:       view.form.Destination,
+				Placeholder: "1000",
+				HelpText:    "The number a caller dials: an extension, a feature code such as *98, or a public number.",
+			})
+			@forms.Select(forms.SelectProps{
+				Name:    "context",
+				Label:   "Context",
+				Options: simulateContextOptions(view),
+			})
+			@forms.Input(forms.InputProps{
+				Name:     "when",
+				Type:     forms.InputDatetime,
+				Label:    "Time",
+				Value:    view.form.When,
+				HelpText: "When the call happens, for the time conditions. Empty means now.",
+			})
+			@forms.Textarea(forms.TextareaProps{
+				Name:        "vars",
+				Label:       "Channel variables",
+				Value:       view.form.Variables,
+				Placeholder: "toll_allow=domestic,local",
+				Rows:        3,
+				HelpText:    "One NAME=VALUE per line. Empty presets toll_allow as a real call carries it.",
+			})
+			@forms.Input(forms.InputProps{
+				Name:        "ivr",
+				Type:        forms.InputTel,
+				Label:       "IVR input",
+				Value:       view.form.IVRInput,
+				Placeholder: "2",
+				HelpText:    "The digit the caller presses at the first menu. Empty presses nothing.",
+			})
+			@forms.Checkbox(forms.CheckboxProps{
+				Name:     "json",
+				Value:    "on",
+				Label:    "JSON output",
+				Checked:  view.form.AsJSON,
+				HelpText: "Show the machine-readable result instead of the text report.",
+			})
+			@display.Button(display.ButtonProps{Text: "Simulate", Type: display.ButtonHTMLSubmit})
+		}
+	}
+}
+
+// simulateResultCard is the report under the form: the simulate verb's own
+// text, so the page and the command line cannot disagree.
+templ simulateResultCard(view simulateView) {
+	@display.Card(display.CardProps{Title: "Result", TitleTag: display.HeadingTagH2}) {
+		if view.asJSON {
+			@display.CodeBlock(display.CodeBlockProps{Code: view.report, Language: "json"})
+		} else {
+			@display.CodeBlock(display.CodeBlockProps{Code: view.report, Language: "text"})
+		}
+	}
+}
+
+// simulateContextOptions offers the dialplan's contexts behind an
+// "automatic" first choice, which is how a real call enters.
+func simulateContextOptions(view simulateView) []forms.SelectOption {
+	options := []forms.SelectOption{
+		{Value: "", Label: "Automatic, as a real call enters", Selected: view.form.Context == ""},
+	}
+
+	for _, name := range view.contexts {
+		options = append(options, forms.SelectOption{
+			Value:    name,
+			Label:    name,
+			Selected: view.form.Context == name,
+		})
+	}
+
+	return options
+}
