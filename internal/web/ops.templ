@@ -60,6 +60,7 @@ templ opsIdentityCard(identity identity.IdentityOps) {
 			{Term: "Operator accounts", Detail: strconv.Itoa(identity.Users)},
 			{Term: "Live sessions", Detail: opsSessionsText(identity.Sessions)},
 			{Term: "Audit events", Detail: strconv.Itoa(identity.AuditTotal) + opsDroppedText(identity.AuditDropped)},
+			{Term: "Account export", Detail: "pbx-lens identity-export (a JSON record, not a restore path; the snapshot moves the seat)"},
 		}})
 		if len(identity.AuditActions) > 0 {
 			@display.DefinitionList(display.DefinitionListProps{Items: auditActionItems(identity.AuditActions)})
