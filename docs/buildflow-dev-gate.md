@@ -553,14 +553,14 @@ non-zero exit that is not a compile/test failure, is it FATAL (stop, do
 not push) or ADVISORY (record and continue)? The table decides; anything
 it does not cover is the owner's call (escape hatch below).
 
-| Outcome | Verdict | Action |
-| --- | --- | --- |
-| compile / vet / lint findings (golangci-lint, go-fix, govalid, go-generate) | FATAL | fix before push; a receipt over a non-empty findings section is not CI-equivalent (the zero-findings receipt rule above) |
-| test FAIL (test-race, test-coverage, error-severity findings) | FATAL | fix before push |
-| test timeout, lost step, or exit 75 (EX_TEMPFAIL) under load | INCONCLUSIVE | rerun solo under the load policy; same for the go-generate "updates to go.mod needed" shared-cache transient |
-| formatter failure (dprint-format, prettier-format, templ-fmt, treefmt) | FATAL in CI only | locally run the formatter once (`nix develop -c dprint fmt <file>`, `templ fmt ./internal/web/`) and rerun the step |
-| detect-only advisories (art-dupl, branching-flow, file-size-check, cqrs-lint, go-auto-upgrade jsonv2, nix-checker hash notes, govulncheck stdlib items under a recorded HOLD posture) | ADVISORY | each needs a TODO_LIST row or a decision doc; never silently ignored |
-| vulnix findings in a closure reachable only through a `result` symlink, or in nixpkgs itself | not ours | note it in the commit/plan note and move on; vulnix exits 1 persistently and CI's govulncheck lane is the trusted CVE gate |
+| Outcome                                                                                                                                                                               | Verdict          | Action                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| compile / vet / lint findings (golangci-lint, go-fix, govalid, go-generate)                                                                                                           | FATAL            | fix before push; a receipt over a non-empty findings section is not CI-equivalent (the zero-findings receipt rule above)   |
+| test FAIL (test-race, test-coverage, error-severity findings)                                                                                                                         | FATAL            | fix before push                                                                                                            |
+| test timeout, lost step, or exit 75 (EX_TEMPFAIL) under load                                                                                                                          | INCONCLUSIVE     | rerun solo under the load policy; same for the go-generate "updates to go.mod needed" shared-cache transient               |
+| formatter failure (dprint-format, prettier-format, templ-fmt, treefmt)                                                                                                                | FATAL in CI only | locally run the formatter once (`nix develop -c dprint fmt <file>`, `templ fmt ./internal/web/`) and rerun the step        |
+| detect-only advisories (art-dupl, branching-flow, file-size-check, cqrs-lint, go-auto-upgrade jsonv2, nix-checker hash notes, govulncheck stdlib items under a recorded HOLD posture) | ADVISORY         | each needs a TODO_LIST row or a decision doc; never silently ignored                                                       |
+| vulnix findings in a closure reachable only through a `result` symlink, or in nixpkgs itself                                                                                          | not ours         | note it in the commit/plan note and move on; vulnix exits 1 persistently and CI's govulncheck lane is the trusted CVE gate |
 
 Exit-code reading rule: classify the CASUALTIES, not the exit number. A
 non-zero exit whose only casualties are ADVISORY-class is not a red gate;

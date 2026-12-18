@@ -25,8 +25,8 @@ require (
 	github.com/larsartmann/go-cqrs-lite/system/v4 v4.20.0
 	github.com/larsartmann/go-cqrs-lite/systemscenario/v4 v4.3.1
 	github.com/larsartmann/go-error-family v0.12.0
-	github.com/larsartmann/go-etag/metrics v0.6.2
-	github.com/larsartmann/go-etag/server v0.6.2
+	github.com/larsartmann/go-etag/metrics v0.7.0
+	github.com/larsartmann/go-etag/server v0.7.0
 	github.com/larsartmann/httputil v1.9.1
 	github.com/larsartmann/httputil/endpoints v0.2.0
 	github.com/larsartmann/httputil/server_timing v1.0.3
@@ -115,7 +115,7 @@ require (
 	github.com/larsartmann/go-cqrs-lite/stack/v4 v4.5.2 // indirect
 	github.com/larsartmann/go-cqrs-lite/storage/memory/v4 v4.6.2 // indirect
 	github.com/larsartmann/go-cqrs-lite/watermill/v4 v4.7.0 // indirect
-	github.com/larsartmann/go-etag/entitytag v0.6.2 // indirect
+	github.com/larsartmann/go-etag/entitytag v0.7.0 // indirect
 	github.com/larsartmann/go-flightrecorder v0.2.1 // indirect
 	github.com/larsartmann/go-idempotency v0.6.0 // indirect
 	github.com/larsartmann/go-retry v0.9.0 // indirect

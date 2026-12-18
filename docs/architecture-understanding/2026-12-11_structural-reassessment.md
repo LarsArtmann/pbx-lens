@@ -31,7 +31,7 @@ vocabulary: 1 to 5 per dimension, scored 3.7 overall ("Good") last time.
 ## Fresh metrics at HEAD 834a125
 
 | pkg                            | prod |  test | files | exported | fan-in(prod) | fan-in(test-only) | fan-out | generated |
-|--------------------------------|-----:|------:|------:|---------:|-------------:|------------------:|--------:|----------:|
+| ------------------------------ | ---: | ----: | ----: | -------: | -----------: | ----------------: | ------: | --------: |
 | internal/web                   | 1656 |  5411 |    11 |       15 |            1 |                 0 |       5 |      5584 |
 | internal/query                 | 1244 |   471 |     9 |       46 |            1 |                 2 |       1 |         0 |
 | internal/cli                   |  970 |  1239 |    10 |       44 |            2 |                 4 |       8 |         0 |
@@ -57,14 +57,14 @@ vocabulary: 1 to 5 per dimension, scored 3.7 overall ("Good") last time.
 
 ## Dimension verdicts (1 to 5 scale, vocabulary of the 2026-11-20 assessment)
 
-| Dimension         | Score | Verdict                                                                   | Evidence                                                                                                                              |
-|-------------------|------:|---------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------|
-| Cohesion          |     4 | Debt is no longer concentrated; one concern per package is checkable.     | web still trips the >1k LOC rubric line at 1,656 but holds 11 files and 15 exports; query is the only other package over 1k.           |
-| Coupling          |     4 | Same healthy shape as 2026-11-20, with the base pulling harder.           | calls: fan-in 12, fan-out 0; serve is the only prod importer of web; cli fan-out 8 stays the orchestrator high point.                  |
-| Layering          |     4 | Both 2026-11-20 direction flaws are closed in prod; one edge is test-only.| web no longer imports ingest/telnyx in prod (serve injects the concrete); web takes the concrete identity value per a recorded HOLD.   |
-| Testability       |     4 | Every production package has tests, and helpers are dedicated packages.   | test:prod is about 1.65:1 (14,598 vs 8,872); identitytest/oidctest/querytest share fakes without any prod package importing them.     |
-| Composition root  |     5 | Two roots, both leaves, both small.                                       | app: 83 prod lines, fan-in 1; serve: 464 lines, fan-in 0 inside internal, imported only by cmd.                                        |
-| File size         |     4 | No production file exceeds 800 lines anywhere in the tree.                | Largest is web/server.go at 656 (down 190 from 846), then serve.go 464, queries.go 460, identity.go 427.                               |
+| Dimension        | Score | Verdict                                                                    | Evidence                                                                                                                             |
+| ---------------- | ----: | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Cohesion         |     4 | Debt is no longer concentrated; one concern per package is checkable.      | web still trips the >1k LOC rubric line at 1,656 but holds 11 files and 15 exports; query is the only other package over 1k.         |
+| Coupling         |     4 | Same healthy shape as 2026-11-20, with the base pulling harder.            | calls: fan-in 12, fan-out 0; serve is the only prod importer of web; cli fan-out 8 stays the orchestrator high point.                |
+| Layering         |     4 | Both 2026-11-20 direction flaws are closed in prod; one edge is test-only. | web no longer imports ingest/telnyx in prod (serve injects the concrete); web takes the concrete identity value per a recorded HOLD. |
+| Testability      |     4 | Every production package has tests, and helpers are dedicated packages.    | test:prod is about 1.65:1 (14,598 vs 8,872); identitytest/oidctest/querytest share fakes without any prod package importing them.    |
+| Composition root |     5 | Two roots, both leaves, both small.                                        | app: 83 prod lines, fan-in 1; serve: 464 lines, fan-in 0 inside internal, imported only by cmd.                                      |
+| File size        |     4 | No production file exceeds 800 lines anywhere in the tree.                 | Largest is web/server.go at 656 (down 190 from 846), then serve.go 464, queries.go 460, identity.go 427.                             |
 
 ## Residual candidates
 
