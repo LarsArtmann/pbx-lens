@@ -207,23 +207,17 @@ func checkAuthReply(headers map[string]string) error {
 // readHeader reads LF- or CRLF-separated header lines until an empty line,
 // counting bytes against the size limit; a repeated name keeps the later value.
 func readHeader(reader *bufio.Reader) (map[string]string, error) {
+	block, err := readHeaderBlock(reader)
+	if err != nil {
+		return nil, err
+	}
+
 	headers := map[string]string{}
 
-	var total int
-
-	for {
-		line, err := readHeaderLine(reader)
-		if err != nil {
-			return nil, err
-		}
-
-		total += len(line) + 1
-		if total > maxHeaderBytes {
-			return nil, ErrHeaderTooLarge
-		}
-
+	for rawLine := range strings.SplitSeq(block, "\n") {
+		line := strings.TrimSuffix(rawLine, "\r")
 		if line == "" {
-			return headers, nil
+			continue
 		}
 
 		name, value, found := strings.Cut(line, ":")
@@ -233,16 +227,65 @@ func readHeader(reader *bufio.Reader) (map[string]string, error) {
 
 		headers[strings.TrimSpace(name)] = strings.TrimSpace(value)
 	}
+
+	return headers, nil
 }
 
-// readHeaderLine reads one header line and strips a trailing carriage return.
-func readHeaderLine(reader *bufio.Reader) (string, error) {
-	line, err := reader.ReadString('\n')
-	if err != nil {
-		return "", classifyReadError(err)
-	}
+// readHeaderBlock collects the raw header block, checking the size limit as
+// bytes arrive so a flood without line breaks cannot grow. A chunk arriving
+// after the blank line belongs to the body, so the block is cut at the first
+// terminator and the rest is left buffered for readBody.
+func readHeaderBlock(reader *bufio.Reader) (string, error) {
+	var block []byte
 
-	return strings.TrimSuffix(line, "\r"), nil
+	for {
+		// Peek(1) blocks until the socket delivers at least one byte without
+		// consuming it, so a deadline miss or a close surfaces here.
+		if _, err := reader.Peek(1); err != nil {
+			return "", classifyReadError(err)
+		}
+
+		before := len(block)
+
+		buffered, err := reader.Peek(reader.Buffered())
+		if err != nil {
+			return "", classifyReadError(err)
+		}
+
+		block = append(block, buffered...)
+
+		if len(block) > maxHeaderBytes {
+			return "", ErrHeaderTooLarge
+		}
+
+		if end := headerBlockEnd(block); end >= 0 {
+			if _, err := reader.Discard(end - before); err != nil {
+				return "", classifyReadError(err)
+			}
+
+			return string(block[:end]), nil
+		}
+
+		if _, err := reader.Discard(len(buffered)); err != nil {
+			return "", classifyReadError(err)
+		}
+	}
+}
+
+// headerBlockEnd returns the index just past the blank line ending a header
+// block, or -1 while the block is still incomplete.
+func headerBlockEnd(block []byte) int {
+	lfIndex := strings.Index(string(block), "\n\n")
+	crlfIndex := strings.Index(string(block), "\r\n\r\n")
+
+	switch {
+	case lfIndex >= 0 && (crlfIndex < 0 || lfIndex < crlfIndex):
+		return lfIndex + len("\n\n")
+	case crlfIndex >= 0:
+		return crlfIndex + len("\r\n\r\n")
+	default:
+		return -1
+	}
 }
 
 // readBody reads exactly Content-Length body bytes and checks for a refusal.
