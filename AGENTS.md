@@ -90,8 +90,8 @@ read-only deep link, never a data dependency.
   (`nix develop -c echo ok`) — `nix flake check` never builds devShells.
   cqrs-lint's source hash + its OWN vendorHash live in flake.nix, NOT
   vendorHash.nix — the build order is source FOD → vendor FOD → devshell;
-  repair either with the surfaced `got:` value (2026-11-12: the gate's
-  hash-fix step cross-overwrote both — restored from got). The flake
+  repair from the surfaced `got:` (the gate's hash-fix step re-blanks these
+  slots — 2026-11-12, 2026-12-16 sweep + root cross-write; guard: scripts/check-vendor-hash-refusal.sh, verify-all). The flake
   hardening contract (unfree license, lock guards, one goAttr):
   docs/gotchas.md § "The flake hardening contract".
   `scripts/cut-release.sh` guards version-const parity (v0.3.0 shipped
