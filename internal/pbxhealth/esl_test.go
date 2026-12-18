@@ -22,7 +22,7 @@ const capturedGreeting = "Content-Type: auth/request\n\n"
 const capturedAcceptedAuth = "Content-Type: command/reply\nReply-Text: +OK accepted\n\n"
 
 // stubPassword is the distinctive password failing tests against stub servers use.
-const stubPassword = "s3cr3t-passw0rd-4242"
+const stubPassword = "stub password that must stay out of errors"
 
 // TestNewESLClientAppliesTheDefaults proves an empty host and a non-positive
 // port fall back to 127.0.0.1:8021.

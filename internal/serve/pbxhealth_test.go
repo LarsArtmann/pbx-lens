@@ -54,7 +54,7 @@ func TestPBXHealthFromFlagsStaysOffWithoutAPasswordFile(t *testing.T) {
 // password never appears in an error.
 func TestPBXHealthFromFlagsReadsThePasswordAndUnits(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "esl.password")
-	if err := os.WriteFile(file, []byte("s3cr3t-passw0rd-4242\n"), 0o600); err != nil {
+	if err := os.WriteFile(file, []byte("stub password read from a file\n"), 0o600); err != nil {
 		t.Fatalf("write the password file: %v", err)
 	}
 
