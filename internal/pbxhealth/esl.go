@@ -99,7 +99,7 @@ func NewESLClient(host string, port int, password string) *ESLClient {
 // than now plus OperationTimeout, the exchange is bounded by
 // OperationTimeout; an earlier deadline on ctx wins.
 func (c *ESLClient) API(ctx context.Context, command string) (string, error) {
-	ctx, cancel := boundedContext(ctx)
+	ctx, cancel := capDeadline(ctx, OperationTimeout)
 	defer cancel()
 
 	conn, err := c.dial(ctx)
@@ -113,14 +113,14 @@ func (c *ESLClient) API(ctx context.Context, command string) (string, error) {
 	return c.exchange(conn, command)
 }
 
-// boundedContext caps the deadline at OperationTimeout from now unless ctx
-// already carries an earlier one; the returned cancel is always safe to call.
-func boundedContext(ctx context.Context) (context.Context, context.CancelFunc) {
-	if deadline, ok := ctx.Deadline(); ok && deadline.Before(time.Now().Add(OperationTimeout)) {
+// capDeadline caps the deadline at timeout from now unless ctx already
+// carries an earlier one; the returned cancel is always safe to call.
+func capDeadline(ctx context.Context, timeout time.Duration) (context.Context, context.CancelFunc) {
+	if deadline, ok := ctx.Deadline(); ok && deadline.Before(time.Now().Add(timeout)) {
 		return ctx, func() {}
 	}
 
-	return context.WithTimeout(ctx, OperationTimeout)
+	return context.WithTimeout(ctx, timeout)
 }
 
 // dial opens the TCP connection, honoring the context deadline if it has one.
