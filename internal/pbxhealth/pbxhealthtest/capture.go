@@ -15,6 +15,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -41,6 +42,11 @@ type CapturePeer struct {
 	greeting   string
 	replies    map[string]string
 	unexpected []string
+
+	// unexpectedMu guards unexpected. The replies map and the greeting are
+	// written before the serving goroutine starts and only read afterwards,
+	// so they need no lock.
+	unexpectedMu sync.Mutex
 }
 
 // StartCapture starts the captured peer on 127.0.0.1:0 and returns its address.
@@ -72,8 +78,15 @@ func StartCapture(t *testing.T, fixture string) (string, *CapturePeer) {
 	t.Cleanup(func() {
 		_ = listener.Close()
 
-		if len(peer.unexpected) > 0 {
-			t.Errorf("peer received commands the capture does not hold: %v", peer.unexpected)
+		peer.unexpectedMu.Lock()
+
+		left := len(peer.unexpected)
+		refused := append([]string(nil), peer.unexpected...)
+
+		peer.unexpectedMu.Unlock()
+
+		if left > 0 {
+			t.Errorf("peer received commands the capture does not hold: %v", refused)
 		}
 	})
 
@@ -140,7 +153,9 @@ func (p *CapturePeer) handle(conn net.Conn) {
 
 		frame, found := p.replies[normalize(command)]
 		if !found {
+			p.unexpectedMu.Lock()
 			p.unexpected = append(p.unexpected, command)
+			p.unexpectedMu.Unlock()
 
 			return
 		}
@@ -214,9 +229,13 @@ func (p *CapturePeer) ReplyBody(command string) string {
 // TakeUnexpectedCommands returns a copy of the refused commands and clears
 // the record: Cleanup then only fails the test for commands never taken.
 func (p *CapturePeer) TakeUnexpectedCommands() []string {
+	p.unexpectedMu.Lock()
+
 	taken := append([]string(nil), p.unexpected...)
 
 	p.unexpected = nil
+
+	p.unexpectedMu.Unlock()
 
 	return taken
 }
