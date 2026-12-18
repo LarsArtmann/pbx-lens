@@ -1,0 +1,327 @@
+// Package pbxhealth reports the health of the FreeSWITCH PBX (sofia profiles,
+// gateways, systemd units, the TLS certificate) to the operator dashboard.
+package pbxhealth
+
+import (
+	"bufio"
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"os"
+	"strconv"
+	"strings"
+	"time"
+)
+
+const (
+	// DefaultHost and DefaultPort are the event-socket defaults.
+	DefaultHost = "127.0.0.1"
+	DefaultPort = 8021
+
+	// maxHeaderBytes bounds a header block so a runaway server cannot
+	// exhaust memory.
+	maxHeaderBytes = 65536
+
+	// maxRefusalReply bounds the quoted answer in a RefusalError.
+	maxRefusalReply = 200
+
+	// OperationTimeout bounds one api command when the caller gives no
+	// earlier deadline.
+	OperationTimeout = 8 * time.Second
+)
+
+// Fixed error texts. None of them ever contains the password.
+const (
+	errNoReplyText  = "<no Reply-Text>"
+	authContentType = "auth/request"
+	apiContentType  = "api/response"
+	refusalPrefix   = "-"
+)
+
+// Sentinel errors returned by the client.
+var (
+	// ErrConnFailed is returned when the socket fails to connect, send or
+	// close for a reason other than a timeout.
+	ErrConnFailed = errors.New("event socket connection failed")
+	// ErrTimedOut is returned when a socket operation misses its deadline.
+	ErrTimedOut = errors.New("event socket timed out")
+	// ErrClosedEarly is returned when the server ends the connection before a
+	// complete frame arrives.
+	ErrClosedEarly = errors.New("event socket closed the connection early")
+	// ErrHeaderTooLarge is returned when a header block exceeds 65536 bytes.
+	ErrHeaderTooLarge = errors.New("event socket header too large")
+	// ErrNotAuthRequest is returned when the first frame is not an auth request.
+	ErrNotAuthRequest = errors.New("event socket did not request authentication")
+	// ErrNoAPIResponse is returned when an api answer has the wrong Content-Type.
+	ErrNoAPIResponse = errors.New("event socket sent no api response")
+	// ErrNoContentLength is returned when the Content-Length is missing or invalid.
+	ErrNoContentLength = errors.New("event socket reply has no valid content length")
+	// ErrAuthRefused is returned when the server rejects the password; it wraps
+	// the Reply-Text value.
+	ErrAuthRefused = errors.New("event socket refused authentication")
+)
+
+// RefusalError is the event socket refusing a command; Reply carries the
+// first 200 runes of its answer.
+type RefusalError struct {
+	Reply string
+}
+
+// Error describes the refusal.
+func (r *RefusalError) Error() string {
+	return "event socket refused the command: " + r.Reply
+}
+
+// ESLClient runs one command per connection against the event socket.
+type ESLClient struct {
+	address  string
+	password string
+}
+
+// NewESLClient builds a client for the event socket at host:port; an empty
+// host and a non-positive port fall back to the defaults.
+func NewESLClient(host string, port int, password string) *ESLClient {
+	if host == "" {
+		host = DefaultHost
+	}
+
+	if port <= 0 {
+		port = DefaultPort
+	}
+
+	return &ESLClient{address: net.JoinHostPort(host, strconv.Itoa(port)), password: password}
+}
+
+// API runs one api command on a fresh connection and returns the reply body
+// verbatim, trailing newline included. When ctx has no deadline, or one later
+// than now plus OperationTimeout, the exchange is bounded by
+// OperationTimeout; an earlier deadline on ctx wins.
+func (c *ESLClient) API(ctx context.Context, command string) (string, error) {
+	ctx, cancel := boundedContext(ctx)
+	defer cancel()
+
+	conn, err := c.dial(ctx)
+	if err != nil {
+		return "", err
+	}
+
+	// A close failure must never fail an exchange whose body was read.
+	defer func() { _ = conn.Close() }()
+
+	return c.exchange(conn, command)
+}
+
+// boundedContext caps the deadline at OperationTimeout from now unless ctx
+// already carries an earlier one; the returned cancel is always safe to call.
+func boundedContext(ctx context.Context) (context.Context, context.CancelFunc) {
+	if deadline, ok := ctx.Deadline(); ok && deadline.Before(time.Now().Add(OperationTimeout)) {
+		return ctx, func() {}
+	}
+
+	return context.WithTimeout(ctx, OperationTimeout)
+}
+
+// dial opens the TCP connection, honoring the context deadline if it has one.
+func (c *ESLClient) dial(ctx context.Context) (net.Conn, error) {
+	var dialer net.Dialer
+
+	conn, err := dialer.DialContext(ctx, "tcp", c.address)
+	if err != nil {
+		return nil, classifyConnError(err)
+	}
+
+	if deadline, ok := ctx.Deadline(); ok {
+		if err := conn.SetDeadline(deadline); err != nil {
+			_ = conn.Close()
+
+			return nil, classifyConnError(err)
+		}
+	}
+
+	return conn, nil
+}
+
+// exchange authenticates and then runs the command, returning the reply body.
+func (c *ESLClient) exchange(conn net.Conn, command string) (string, error) {
+	reader := bufio.NewReader(conn)
+
+	if err := c.authenticate(conn, reader); err != nil {
+		return "", err
+	}
+
+	if _, err := fmt.Fprintf(conn, "api %s\n\n", command); err != nil {
+		return "", classifyConnError(err)
+	}
+
+	headers, err := readHeader(reader)
+	if err != nil {
+		return "", err
+	}
+
+	if headers["Content-Type"] != apiContentType {
+		return "", ErrNoAPIResponse
+	}
+
+	return readBody(reader, headers["Content-Length"])
+}
+
+// authenticate answers the server's auth request.
+func (c *ESLClient) authenticate(conn net.Conn, reader *bufio.Reader) error {
+	headers, err := readHeader(reader)
+	if err != nil {
+		return err
+	}
+
+	if headers["Content-Type"] != authContentType {
+		return ErrNotAuthRequest
+	}
+
+	if _, err := fmt.Fprintf(conn, "auth %s\n\n", c.password); err != nil {
+		return classifyConnError(err)
+	}
+
+	reply, err := readHeader(reader)
+	if err != nil {
+		return err
+	}
+
+	return checkAuthReply(reply)
+}
+
+// checkAuthReply verifies the server accepted the password.
+func checkAuthReply(headers map[string]string) error {
+	replyText, ok := headers["Reply-Text"]
+	if !ok {
+		replyText = errNoReplyText
+	}
+
+	if !strings.HasPrefix(replyText, "+OK") {
+		return fmt.Errorf("%w: %s", ErrAuthRefused, replyText)
+	}
+
+	return nil
+}
+
+// readHeader reads LF- or CRLF-separated header lines until an empty line,
+// counting bytes against the size limit; a repeated name keeps the later value.
+func readHeader(reader *bufio.Reader) (map[string]string, error) {
+	headers := map[string]string{}
+
+	var total int
+
+	for {
+		line, err := readHeaderLine(reader)
+		if err != nil {
+			return nil, err
+		}
+
+		total += len(line) + 1
+		if total > maxHeaderBytes {
+			return nil, ErrHeaderTooLarge
+		}
+
+		if line == "" {
+			return headers, nil
+		}
+
+		name, value, found := strings.Cut(line, ":")
+		if !found {
+			continue
+		}
+
+		headers[strings.TrimSpace(name)] = strings.TrimSpace(value)
+	}
+}
+
+// readHeaderLine reads one header line and strips a trailing carriage return.
+func readHeaderLine(reader *bufio.Reader) (string, error) {
+	line, err := reader.ReadString('\n')
+	if err != nil {
+		return "", classifyReadError(err)
+	}
+
+	return strings.TrimSuffix(line, "\r"), nil
+}
+
+// readBody reads exactly Content-Length body bytes and checks for a refusal.
+func readBody(reader *bufio.Reader, length string) (string, error) {
+	size, err := parseContentLength(length)
+	if err != nil {
+		return "", err
+	}
+
+	var body strings.Builder
+
+	if _, err := io.CopyN(&body, reader, int64(size)); err != nil {
+		return "", classifyReadError(err)
+	}
+
+	text := body.String()
+
+	if isRefusal(text) {
+		reply := []rune(strings.TrimSpace(text))
+		if len(reply) > maxRefusalReply {
+			reply = reply[:maxRefusalReply]
+		}
+
+		return "", &RefusalError{Reply: string(reply)}
+	}
+
+	return text, nil
+}
+
+// parseContentLength converts a digits-only Content-Length value.
+func parseContentLength(value string) (int, error) {
+	if value == "" || strings.ContainsFunc(value, func(r rune) bool { return r < '0' || r > '9' }) {
+		return 0, ErrNoContentLength
+	}
+
+	size, err := strconv.Atoi(value)
+	if err != nil {
+		return 0, ErrNoContentLength
+	}
+
+	return size, nil
+}
+
+// isRefusal reports whether the body is the server refusing the command.
+func isRefusal(body string) bool {
+	trimmed := strings.TrimSpace(body)
+
+	return strings.HasPrefix(trimmed, refusalPrefix+"ERR") ||
+		strings.HasPrefix(trimmed, refusalPrefix+"ERROR") ||
+		strings.HasPrefix(trimmed, refusalPrefix+"USAGE")
+}
+
+// classifyConnError sorts a socket error into timed out or connection failed.
+func classifyConnError(err error) error {
+	if isTimeout(err) {
+		return fmt.Errorf("%w: %w", ErrTimedOut, err)
+	}
+
+	return fmt.Errorf("%w: %w", ErrConnFailed, err)
+}
+
+// classifyReadError adds the closed-early case for read failures.
+func classifyReadError(err error) error {
+	if isTimeout(err) {
+		return classifyConnError(err)
+	}
+
+	if errors.Is(err, io.EOF) {
+		return ErrClosedEarly
+	}
+
+	return classifyConnError(err)
+}
+
+// isTimeout reports whether the error is a context or socket deadline.
+func isTimeout(err error) bool {
+	if netErr, ok := errors.AsType[net.Error](err); ok && netErr.Timeout() {
+		return true
+	}
+
+	return errors.Is(err, context.DeadlineExceeded) || errors.Is(err, os.ErrDeadlineExceeded)
+}
