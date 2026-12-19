@@ -212,3 +212,76 @@ func TestStateListMarshalsAnOrderedObject(t *testing.T) {
 		t.Errorf("marshal host = %s, want the StateList field to honour MarshalJSONTo", hostEncoded)
 	}
 }
+
+// TestProfileStatesKeepsOneEntryPerProfileName proves a profile FreeSWITCH
+// lists once per binding becomes one entry, in first-row order.
+//
+// Capture: `fs_cli -x 'sofia status'` inside the telephony stack's lens VM
+// suite on 2026-12-19 (FreeSWITCH 1.11.1); the internal profile answers on
+// its SIP port and again on its TLS port.
+func TestProfileStatesKeepsOneEntryPerProfileName(t *testing.T) {
+	reply := "                     Name      Type                                       Data      State\n" +
+		"=================================================================================================\n" +
+		"                 external   profile               sip:mod_sofia@10.0.2.15:5080      RUNNING (0)\n" +
+		"                 internal   profile               sip:mod_sofia@10.0.2.15:5060      RUNNING (0)\n" +
+		"                 internal   profile               sip:mod_sofia@10.0.2.15:5061      RUNNING (0) (TLS)\n" +
+		"=================================================================================================\n" +
+		"2 profiles 0 aliases\n"
+
+	states := ProfileStates(reply)
+
+	if len(states) != 2 {
+		t.Fatalf("len(states) = %d, want 2, one per profile name", len(states))
+	}
+
+	if states[0] != (StateEntry{Name: "external", State: "RUNNING"}) {
+		t.Errorf("states[0] = %v, want external RUNNING", states[0])
+	}
+
+	if states[1] != (StateEntry{Name: "internal", State: "RUNNING"}) {
+		t.Errorf("states[1] = %v, want internal RUNNING", states[1])
+	}
+}
+
+// TestProfileStatesLetsTheUnhappiestBindingWin proves that when the rows of
+// one profile disagree the entry carries the state that is not RUNNING, so
+// the card reads degraded instead of hiding a dead binding.
+//
+// Stub (no wire capture): the captured reply above with the TLS binding of
+// the internal profile in FAIL_WAIT.
+func TestProfileStatesLetsTheUnhappiestBindingWin(t *testing.T) {
+	reply := "=================================================================================================\n" +
+		"                 internal   profile               sip:mod_sofia@10.0.2.15:5060      RUNNING (0)\n" +
+		"                 internal   profile               sip:mod_sofia@10.0.2.15:5061      FAIL_WAIT (0) (TLS)\n" +
+		"=================================================================================================\n"
+
+	states := ProfileStates(reply)
+
+	if len(states) != 1 {
+		t.Fatalf("len(states) = %d, want 1", len(states))
+	}
+
+	if states[0] != (StateEntry{Name: "internal", State: "FAIL_WAIT"}) {
+		t.Errorf("states[0] = %v, want internal FAIL_WAIT", states[0])
+	}
+}
+
+// TestStateListMarshalsEveryNameOnce proves a repeated name never becomes
+// a duplicate member, which encoding/json/v2 refuses: the later entry is
+// written under a numbered name and the whole encode succeeds.
+func TestStateListMarshalsEveryNameOnce(t *testing.T) {
+	list := StateList{
+		{Name: "internal", State: "RUNNING"},
+		{Name: "external", State: "RUNNING"},
+		{Name: "internal", State: "FAIL_WAIT"},
+	}
+
+	encoded, err := json.Marshal(list)
+	if err != nil {
+		t.Fatalf("marshal list with a repeated name: %v", err)
+	}
+
+	if string(encoded) != `{"internal":"RUNNING","external":"RUNNING","internal (2)":"FAIL_WAIT"}` {
+		t.Errorf("marshal list = %s, want the repeated name under a numbered member", encoded)
+	}
+}

@@ -2,6 +2,7 @@ package pbxhealth
 
 import (
 	"encoding/json/jsontext"
+	"fmt"
 	"strings"
 )
 
@@ -49,15 +50,38 @@ type StateEntry struct {
 // StateList is an ordered name-to-state list that keeps the server's order.
 type StateList []StateEntry
 
+// runningState is the state word sofia reports for a binding that is up;
+// every other word (FAIL_WAIT, DOWN, ...) is a problem.
+const runningState = "RUNNING"
+
+// uniqueMemberName returns the JSON member name an entry is written under:
+// its own name, or the name with " (2)", " (3)" appended once an earlier
+// entry took it. A JSON object cannot carry a member twice, and
+// encoding/json/v2 refuses the whole encode on the repeat, which truncated
+// the health report on a FreeSWITCH that lists a profile once per binding.
+func uniqueMemberName(seen map[string]int, name string) string {
+	count := seen[name]
+	seen[name] = count + 1
+
+	if count == 0 {
+		return name
+	}
+
+	return fmt.Sprintf("%s (%d)", name, count+1)
+}
+
 // MarshalJSONTo writes the list as a JSON object preserving the server's
-// order, which a map would lose.
+// order, which a map would lose. A name that repeats is written under a
+// numbered member, never as a duplicate.
 func (list StateList) MarshalJSONTo(encoder *jsontext.Encoder) error {
 	if err := encoder.WriteToken(jsontext.BeginObject); err != nil {
 		return err
 	}
 
+	seen := map[string]int{}
+
 	for _, entry := range list {
-		if err := encoder.WriteToken(jsontext.String(entry.Name)); err != nil {
+		if err := encoder.WriteToken(jsontext.String(uniqueMemberName(seen, entry.Name))); err != nil {
 			return err
 		}
 
@@ -69,9 +93,15 @@ func (list StateList) MarshalJSONTo(encoder *jsontext.Encoder) error {
 	return encoder.WriteToken(jsontext.EndObject)
 }
 
-// ProfileStates parses the profile rows of a sofia status reply. It only
-// reads the rows between the first and the second rule line, which avoids
-// the summary-line defect of the Python parser that reported the trailing
+// ProfileStates parses the profile rows of a sofia status reply into one
+// entry per profile name, in first-row order. FreeSWITCH lists a profile
+// once per binding under the same name (the telephony stack's FreeSWITCH
+// answers internal on its SIP port and again on its TLS port), and the
+// card shows profiles, not bindings: a repeated name keeps its first
+// place, and when its bindings disagree the unhappiest state wins, so a
+// profile with one dead binding never reads RUNNING. Only the rows between
+// the first and the second rule line are read, which avoids the
+// summary-line defect of the Python parser that reported the trailing
 // "1 profile 0 aliases" line as a profile named 1 in state aliases.
 func ProfileStates(reply string) StateList {
 	states := StateList{}
@@ -87,7 +117,24 @@ func ProfileStates(reply string) StateList {
 			continue
 		}
 
-		states = append(states, StateEntry{Name: tokens[0], State: fields[0]})
+		name, state := tokens[0], fields[0]
+		known := false
+
+		for index, entry := range states {
+			if entry.Name != name {
+				continue
+			}
+
+			known = true
+
+			if entry.State == runningState {
+				states[index].State = state
+			}
+		}
+
+		if !known {
+			states = append(states, StateEntry{Name: name, State: state})
+		}
 	}
 
 	return states

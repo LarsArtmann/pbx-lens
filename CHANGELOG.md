@@ -7,6 +7,23 @@ v0.1.0 is the first tagged release (2026-10-12); new work lands under Unreleased
 
 ## [Unreleased]
 
+### Fixed — 2026-12-19 (the health report of a two-binding profile)
+
+- **`/api/pbx-health` no longer truncates on a FreeSWITCH that lists a
+  profile once per binding.** `sofia status` answers the telephony
+  stack's `internal` profile twice (its SIP port and again its TLS
+  port); `pbxhealth.StateList` wrote both rows under one JSON member
+  name, which `encoding/json/v2` refuses, and the streamed report
+  stopped after 85 bytes with a 200. `ProfileStates` now folds the rows
+  of one profile into one entry (first-row place; a binding that is not
+  RUNNING wins over one that is), and `MarshalJSONTo` writes any
+  repeated name under a numbered member, so the report can always be
+  encoded. The regression test carries the reply `fs_cli` printed
+  inside the telephony stack's lens VM suite.
+- **The encode-failure log line is well-formed.** The web layer's
+  `logf` takes slog key/value pairs; the health handler passed a printf
+  format, which logged `%v !BADKEY=…`.
+
 ### Fixed — 2026-12-18 (third hash-sweep repair + the missing guard)
 
 - **The devShell builds again.** The daemon's hash sweep blanked BOTH

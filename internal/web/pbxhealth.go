@@ -36,7 +36,7 @@ func (s *server) pbxHealthJSON(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 
 	if err := json.MarshalWrite(w, report); err != nil {
-		s.logf("writing the pbx health report failed: %v", err)
+		s.logf("writing the pbx health report failed", "error", err)
 
 		return
 	}

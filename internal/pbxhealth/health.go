@@ -204,7 +204,7 @@ func (c Config) profiles(reply string, err error) Card {
 
 	profiles := ProfileStates(reply)
 	for _, entry := range profiles {
-		if entry.State != "RUNNING" {
+		if entry.State != runningState {
 			return Card{State: StateDegraded, Profiles: profiles}
 		}
 	}
