@@ -23,8 +23,11 @@ templ opsRoute(nonce string, csrf string, authed bool, snap opsSnapshot) {
 	@shell(nonce, csrf, authed, "Ops — pbx-lens", "/ops") {
 		@display.PageHeader(display.PageHeaderProps{
 			Title:    "Ops",
-			Subtitle: "Ingest and cache health for this index",
+			Subtitle: "PBX, ingest and cache health for this index",
 		})
+		if snap.PBXHealth {
+			@pbxHealthRegion(nil)
+		}
 		if !snap.Wired {
 			@display.EmptyState(display.EmptyStateProps{
 				Title:       "No counters are wired",

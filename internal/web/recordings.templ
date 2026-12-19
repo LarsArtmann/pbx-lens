@@ -1,0 +1,128 @@
+package web
+
+import (
+	"net/url"
+	"strings"
+	"time"
+
+	"github.com/larsartmann/templ-components/display"
+	"github.com/larsartmann/templ-components/icons"
+	"github.com/larsartmann/templ-components/navigation"
+	"github.com/larsartmann/templ-components/utils/format"
+)
+
+// recordingsRoute is the recordings browser page: one directory of the
+// recordings tree as a table (subdirectories first), a breadcrumb trail back
+// up the tree, and inline playback on the audio rows. Read-only like every
+// page: the tree stays FreeSWITCH's and the stack's to write.
+templ recordingsRoute(nonce string, csrf string, authed bool, listing recordingsListing) {
+	@shell(nonce, csrf, authed, "Recordings — pbx-lens", recordingsRoutePath) {
+		@display.PageHeader(display.PageHeaderProps{
+			Title:    "Recordings",
+			Subtitle: "Every file the PBX wrote under the recordings tree: call audio, inbound faxes, agent transcripts.",
+			Breadcrumb: navigation.Breadcrumbs(navigation.BreadcrumbsProps{
+				Items: recordingsCrumbs(listing.Path),
+			}),
+		})
+		if len(listing.Dirs) == 0 && len(listing.Files) == 0 {
+			@display.EmptyState(display.EmptyStateProps{
+				Title:       "This directory is empty",
+				Description: "Nothing has been written here yet. The PBX files a recording as each call ends and a fax as each one arrives.",
+				Icon:        icons.FolderOpen,
+			})
+		} else {
+			@recordingsTable(listing)
+		}
+	}
+}
+
+// recordingsTable is the directory listing: subdirectories first (the way
+// into fax/, transcripts/ and the other subtrees), then the files.
+templ recordingsTable(listing recordingsListing) {
+	@display.Card(display.CardProps{
+		Title:    recordingsDirTitle(listing.Path),
+		TitleTag: display.HeadingTagH2,
+	}) {
+		@display.Table(display.TableProps{
+			Headers:     []string{"Name", "Size", "Modified"},
+			Striped:     true,
+			Hover:       false,
+			CellPadding: display.TableCellPaddingCompact,
+			Body:        recordingsRows(listing),
+		})
+	}
+}
+
+// recordingsRows renders one <tr> per entry. An audio file carries its
+// player beside the link, so listening never leaves the page.
+templ recordingsRows(listing recordingsListing) {
+	for _, dir := range listing.Dirs {
+		<tr>
+			<td>
+				<a class="font-medium" href={ recordingsRoutePath + "?d=" + url.QueryEscape(dir.Rel) }>{ dir.Name }/</a>
+			</td>
+			<td class="dark:text-gray-400 text-gray-500">{ format.StringOrDash("") }</td>
+			<td class="whitespace-nowrap">{ dir.ModTime.Format(time.DateTime) }</td>
+		</tr>
+	}
+	for _, file := range listing.Files {
+		<tr>
+			<td>
+				<a class="break-all" href={ recordingsFileHref(file.Rel) }>{ file.Name }</a>
+				if recordingsIsAudio(file.Name) {
+					<audio
+						controls
+						preload="none"
+						class="mt-1 block w-72 max-w-full"
+						src={ recordingsFileHref(file.Rel) }
+					></audio>
+				}
+			</td>
+			<td class="whitespace-nowrap">{ format.Bytes(file.Size) }</td>
+			<td class="whitespace-nowrap">{ file.ModTime.Format(time.DateTime) }</td>
+		</tr>
+	}
+}
+
+// recordingsCrumbs is the breadcrumb trail from the root down to dir; the
+// last crumb is the page itself.
+func recordingsCrumbs(dir string) []navigation.BreadcrumbItem {
+	root := navigation.BreadcrumbItem{Text: "Recordings", Href: recordingsRoutePath, Active: dir == ""}
+	if dir == "" {
+		return []navigation.BreadcrumbItem{root}
+	}
+
+	parts := strings.Split(strings.Trim(dir, "/"), "/")
+	crumbs := []navigation.BreadcrumbItem{root}
+
+	for index, part := range parts {
+		rel := strings.Join(parts[:index+1], "/")
+		crumbs = append(crumbs, navigation.BreadcrumbItem{
+			Text:   part,
+			Href:   recordingsRoutePath + "?d=" + url.QueryEscape(rel),
+			Active: index == len(parts)-1,
+		})
+	}
+
+	return crumbs
+}
+
+// recordingsDirTitle names the listed directory on its card.
+func recordingsDirTitle(dir string) string {
+	if dir == "" {
+		return "Root of the recordings tree"
+	}
+
+	return dir + "/"
+}
+
+// recordingsFileHref is the stream route of one file: every path segment
+// escaped on its own, so a name can never grow a path of its own.
+func recordingsFileHref(rel string) string {
+	parts := strings.Split(rel, "/")
+	for index, part := range parts {
+		parts[index] = url.PathEscape(part)
+	}
+
+	return recordingsFilePrefix + strings.Join(parts, "/")
+}

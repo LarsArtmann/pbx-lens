@@ -84,6 +84,17 @@ type Options struct {
 	// across several pages with a small value without disturbing any other
 	// server, however concurrently it runs.
 	ExportBatchSize int
+
+	// PBXHealth answers the PBX health report for /api/pbx-health and the
+	// polled health cards on /ops (serve passes the pbxhealth Monitor). Nil,
+	// or a source that is not configured, leaves the health view off: both
+	// routes answer 503 and the ops page shows no health region.
+	PBXHealth PBXHealthSource
+
+	// DialplanDir is the directory of generated FreeSWITCH dialplan XML
+	// the /simulate page dry-runs calls through. Empty leaves the page
+	// unconfigured (503 with the way out).
+	DialplanDir string
 }
 
 // Searcher is the content-query surface the web UI needs: the call view
@@ -116,6 +127,8 @@ func Register(mux *http.ServeMux, sys *system.System, opts Options, routes *endp
 		authEnabled:       opts.AuthEnabled,
 		identity:          opts.Identity,
 		exportBatchSize:   opts.ExportBatchSize,
+		pbxHealth:         opts.PBXHealth,
+		dialplanDir:       opts.DialplanDir,
 		recTimeout:        timeout,
 		upstream:          newUpstreamClient(timeout),
 		now:               opts.Now,
@@ -154,6 +167,27 @@ func Register(mux *http.ServeMux, sys *system.System, opts Options, routes *endp
 		"Polled dashboard region (htmx, 30 s): the live stat cards",
 	)
 	mount(routes, mux, "GET /frag/staleness", web.stalenessFragment, "Polled stale-index banner (htmx, every 60 s)")
+	mount(
+		routes,
+		mux,
+		"GET /frag/pbx-health",
+		web.pbxHealthFragment,
+		"Polled PBX health region (htmx, every 15 s): sofia profiles, gateways, units, certificate",
+	)
+	mount(
+		routes,
+		mux,
+		"GET /api/pbx-health",
+		web.pbxHealthJSON,
+		"PBX health report JSON (sofia profiles, gateways, units, certificate)",
+	)
+	mount(
+		routes,
+		mux,
+		"GET /simulate",
+		web.simulatePage,
+		"Dialplan simulator page: dry-run one call through the generated dialplan",
+	)
 	mount(routes, mux, "GET /search", web.searchPage, "Search page: full-text search over calls or transcript turns")
 	mount(routes, mux, "GET /search/{$}", redirectTrailingSlash("/search"), "Permanent redirect to /search")
 	mount(
@@ -186,6 +220,27 @@ func Register(mux *http.ServeMux, sys *system.System, opts Options, routes *endp
 		"GET /segments/{number}",
 		web.segmentPage,
 		"Per-number segment page: dashboard aggregates over its calls",
+	)
+	mount(
+		routes,
+		mux,
+		"GET /recordings",
+		web.recordingsBrowser,
+		"Recordings browser page: one directory of the recordings tree, subdirectories first",
+	)
+	mount(
+		routes,
+		mux,
+		"GET /recordings/{$}",
+		redirectTrailingSlash(recordingsRoutePath),
+		"Permanent redirect to /recordings",
+	)
+	mount(
+		routes,
+		mux,
+		"GET /recordings/file/{path...}",
+		web.recordingsFile,
+		"Recordings browser file stream: one file of the recordings tree (Range-capable)",
 	)
 
 	for route, asset := range staticRoutes {
@@ -260,6 +315,8 @@ type server struct {
 	authEnabled       bool
 	identity          *identity.Identity
 	exportBatchSize   int
+	pbxHealth         PBXHealthSource
+	dialplanDir       string
 }
 
 // logf reports a failure that surfaces after the response body started —

@@ -7,6 +7,23 @@ v0.1.0 is the first tagged release (2026-10-12); new work lands under Unreleased
 
 ## [Unreleased]
 
+### Fixed — 2026-12-19 (the health report of a two-binding profile)
+
+- **`/api/pbx-health` no longer truncates on a FreeSWITCH that lists a
+  profile once per binding.** `sofia status` answers the telephony
+  stack's `internal` profile twice (its SIP port and again its TLS
+  port); `pbxhealth.StateList` wrote both rows under one JSON member
+  name, which `encoding/json/v2` refuses, and the streamed report
+  stopped after 85 bytes with a 200. `ProfileStates` now folds the rows
+  of one profile into one entry (first-row place; a binding that is not
+  RUNNING wins over one that is), and `MarshalJSONTo` writes any
+  repeated name under a numbered member, so the report can always be
+  encoded. The regression test carries the reply `fs_cli` printed
+  inside the telephony stack's lens VM suite.
+- **The encode-failure log line is well-formed.** The web layer's
+  `logf` takes slog key/value pairs; the health handler passed a printf
+  format, which logged `%v !BADKEY=…`.
+
 ### Fixed — 2026-12-18 (third hash-sweep repair + the missing guard)
 
 - **The devShell builds again.** The daemon's hash sweep blanked BOTH
@@ -26,6 +43,56 @@ v0.1.0 is the first tagged release (2026-10-12); new work lands under Unreleased
 - The /ops identity card surfaces `pbx-lens identity-export` as an
   "Account export" row (the operator's discovery surface; the JSON is
   a record, not a restore path).
+
+### Added — 2026-12-18 (the Python operator window's PBX surfaces move into pbx-lens)
+
+- **The dialplan simulation engine** (`internal/dialplan`): a call is
+  dry-run through a directory of generated FreeSWITCH dialplan XML the
+  way FreeSWITCH routes it (conditions, time windows, transfers, channel
+  variables) and ends in a typed outcome (bridge, voicemail, fax, IVR,
+  echo, conference, park, hangup, unallocated, error) with a trace.
+  `(*Dialplan).Request` validates what an operator typed on any
+  surface, and `dialplan.Report` is the one text report both surfaces
+  print.
+- **`pbx-lens simulate`** dry-runs one call from the command line:
+  `pbx-lens simulate -dest <number> [-context <name>] [-when <time>]
+  [-var NAME=VALUE]... [-ivr-input <digit>] [-json] [-no-default-vars]
+  <dialplan-dir>`. Every refusal carries its own What/Why/Fix text and
+  the `-h` escape; an unknown context is `lens.dialplan.bad_context`.
+  The stack's eleven routing lanes and every ending are pinned
+  (`cmd/pbx-lens/simulate_test.go`), and the text and JSON contracts
+  match the Python simulator's, so the stack's checks read the Go
+  output.
+- **The event-socket client** (`internal/pbxhealth`): authenticates on
+  FreeSWITCH's local event socket and runs one `api` command under a
+  deadline, classifying failures (connect, timeout, auth, refused,
+  protocol) without ever putting the password in an error. Pinned
+  against the captured wire (`internal/pbxhealth/pbxhealthtest`, a byte
+  copy of the stack's `esl-auth-exchange.json`).
+- **The PBX health probe and monitor**: four cards (sofia profiles,
+  gateways, watched systemd units, TLS certificate expiry) in the
+  Python view's JSON key order. One `sofia status` serves both socket
+  cards; a failed probe reads "probe failed" plus a reason code, with
+  the cause only in the log; the whole report is bounded to ten
+  seconds; the monitor reuses a report for three seconds with one probe
+  in flight. A failed unit is degraded data, never a failed probe.
+- **The Ops page shows PBX health** through a polled region
+  (`GET /frag/pbx-health`, every 15 s, loaded eagerly so opening
+  `/ops` never waits on the event socket) and `GET /api/pbx-health`
+  answers the report as JSON (`Cache-Control: no-store`). An unconfigured
+  boot shows no region and answers both routes with a 503 naming the
+  flag that switches them on.
+- **`GET /simulate`** is the simulator as a page: a plain GET form that
+  works without scripts, the result under it as the same text or JSON
+  the verb prints, and every input mistake as one sentence under the
+  form.
+- **Six serve flags**: `-dialplan-dir`, `-esl-password-file`,
+  `-esl-host`, `-esl-port`, `-units`, `-tls-cert-file`. A password file
+  that cannot be read, or reads empty, fails the boot
+  (`lens.serve.esl_password_file`).
+- **The call recordings browser** at `/recordings`: lists the shared
+  recordings directory by year and month, streams one WAV at
+  `/recordings/file/{path}`, and is linked from the Calls page.
 
 ### Fixed — 2026-12-11 (build truth, security posture, backlog errata)
 

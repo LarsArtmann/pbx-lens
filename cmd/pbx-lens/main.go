@@ -31,6 +31,7 @@ func main() {
 		"identity-export": identityExportCmd,
 		"purge":           purgeCmd,
 		"catalog":         catalogCmd,
+		"simulate":        simulate,
 	}
 
 	if len(os.Args) < minArgs {
@@ -65,7 +66,8 @@ func usage() {
 			" pbx-lens backup -db <dsn> -out <snapshot.db> |"+
 			" pbx-lens identity-export -auth-db <identity.db> -out <users.json> |"+
 			" pbx-lens purge -db <dsn> -max-age <duration> [-dry-run] |"+
-			" pbx-lens catalog -o <dir> [-plain]",
+			" pbx-lens catalog -o <dir> [-plain] |"+
+			" pbx-lens simulate -dest <number> [-context <name>] [-when YYYY-MM-DDTHH:MM] [-var NAME=VALUE]... [-ivr-input <digits>] [-json] [-no-default-vars] <dialplan-dir>",
 	)
 }
 
