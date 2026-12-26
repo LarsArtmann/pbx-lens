@@ -14,6 +14,10 @@ import (
 // Golden-HTML snapshots for the operator-facing pages (plan T22): copy
 // drift and markup regressions fail `go test`, and an intentional change
 // regenerates with `go test -update ./internal/web/ -run TestGoldenPages`.
+// The PBX health and simulate surfaces assert their own goldens beside
+// their tests (page_ops_health, frag_pbx_health, page_simulate,
+// page_simulate_result, page_simulate_json): `go test -update
+// ./internal/web/` regenerates every golden.
 // Wall-clock renderings (relative times, the poll-region footer, the
 // staleness age) are scrubbed to placeholders before the compare — the
 // goldens pin STRUCTURE, not the minute.

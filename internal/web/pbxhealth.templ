@@ -1,0 +1,193 @@
+package web
+
+import (
+	"strconv"
+	"time"
+
+	"github.com/larsartmann/pbx-lens/internal/pbxhealth"
+	"github.com/larsartmann/templ-components/display"
+	"github.com/larsartmann/templ-components/htmx"
+	"github.com/larsartmann/templ-components/layout"
+)
+
+// pbxHealthRegion is the polled PBX health view. The Ops page embeds it
+// with a nil report (a placeholder until the first answer) and
+// /frag/pbx-health returns it with the fresh report, because a polled
+// region replaces itself on every answer. The probe runs in the fragment,
+// never in the page, so opening Ops never waits on the event socket.
+templ pbxHealthRegion(report *pbxhealth.Report) {
+	@htmx.PolledRegion(htmx.PolledRegionProps{
+		URL:           "/frag/pbx-health",
+		Every:         "15s",
+		Eager:         true,
+		ShowTimestamp: true,
+	}) {
+		if report == nil {
+			<p class="dark:text-gray-400 text-gray-500 text-sm">PBX health is loading.</p>
+		} else {
+			@pbxHealthReport(report)
+		}
+	}
+}
+
+// pbxHealthReport renders one report: the headline over the four cards, in
+// the report's JSON card order so the page and /api/pbx-health tell the
+// same story.
+templ pbxHealthReport(report *pbxhealth.Report) {
+	@display.DefinitionList(display.DefinitionListProps{Items: []display.DefinitionItem{
+		{
+			Term: "PBX health",
+			DetailComponent: display.Badge(display.BadgeProps{
+				Text: pbxHeadlineText(report.OK),
+				Type: pbxHeadlineType(report.OK),
+				Pill: true,
+			}),
+		},
+	}})
+	@layout.Stack(layout.StackProps{Gap: layout.StackGapLG}) {
+		@pbxHealthCard("Sofia profiles", report.Checks.SofiaProfiles, pbxStateItems(report.Checks.SofiaProfiles.Profiles), "")
+		@pbxHealthCard("Gateways", report.Checks.Gateways, pbxStateItems(report.Checks.Gateways.Gateways), "No gateway is configured.")
+		@pbxHealthCard("Units", report.Checks.Units, pbxStateItems(report.Checks.Units.Units), "No unit is watched.")
+		@pbxCertificateCard(report.Checks.Certificate)
+	}
+}
+
+// pbxHealthCard is one probe card: its state word as a badge, then every
+// name with its state, or the sentence that explains why there are no rows
+// (a nil list means the probe failed; an empty one is a fact).
+templ pbxHealthCard(title string, card pbxhealth.Card, rows []display.DefinitionItem, emptyText string) {
+	@display.Card(display.CardProps{Title: title, TitleTag: display.HeadingTagH2, Class: "lens-ops-card"}) {
+		@display.Badge(display.BadgeProps{Text: card.State, Type: pbxStateBadgeType(card.State), Pill: true})
+		if card.Error != "" {
+			<p class="dark:text-gray-400 text-gray-500 text-sm">{ pbxFailureText(card) }</p>
+		} else if len(rows) == 0 {
+			<p class="dark:text-gray-400 text-gray-500 text-sm">{ emptyText }</p>
+		} else {
+			@display.DefinitionList(display.DefinitionListProps{Items: rows})
+		}
+	}
+}
+
+// pbxCertificateCard is the advisory certificate card: its state word as a
+// badge and the expiry as one sentence.
+templ pbxCertificateCard(card pbxhealth.Card) {
+	@display.Card(display.CardProps{Title: "Certificate", TitleTag: display.HeadingTagH2, Class: "lens-ops-card"}) {
+		@display.Badge(display.BadgeProps{Text: card.State, Type: pbxStateBadgeType(card.State), Pill: true})
+		<p class="dark:text-gray-400 text-gray-500 text-sm">{ pbxCertificateText(card) }</p>
+	}
+}
+
+// pbxHeadlineText gives the headline its word.
+func pbxHeadlineText(ok bool) string {
+	if ok {
+		return "healthy"
+	}
+
+	return pbxhealth.StateDegraded
+}
+
+// pbxHeadlineType gives the headline its tone: healthy passes, degraded
+// warns (a degraded PBX still runs).
+func pbxHeadlineType(ok bool) display.BadgeType {
+	if ok {
+		return display.BadgeSuccess
+	}
+
+	return display.BadgeWarning
+}
+
+// pbxStateBadgeType maps a card state word to its tone: ok passes;
+// degraded, empty and expiring warn; expired fails; unavailable (a probe
+// that could not answer) stays neutral because the card states no verdict.
+func pbxStateBadgeType(state string) display.BadgeType {
+	switch state {
+	case pbxhealth.StateOK:
+		return display.BadgeSuccess
+	case pbxhealth.StateDegraded, pbxhealth.StateEmpty, pbxhealth.StateExpiring:
+		return display.BadgeWarning
+	case pbxhealth.StateExpired:
+		return display.BadgeError
+	default:
+		return display.BadgeNeutral
+	}
+}
+
+// pbxStateItems turns a state list into definition rows in server order.
+func pbxStateItems(states pbxhealth.StateList) []display.DefinitionItem {
+	items := make([]display.DefinitionItem, 0, len(states))
+
+	for _, entry := range states {
+		items = append(items, display.DefinitionItem{Term: entry.Name, Detail: entry.State})
+	}
+
+	return items
+}
+
+// pbxFailureText says what a failed probe could not do, in the operator's
+// words, and where the cause is written; the cause itself never reaches the
+// page.
+func pbxFailureText(card pbxhealth.Card) string {
+	return "Probe failed (" + card.Reason + "): " + pbxReasonText(card.Reason) +
+		". The cause is in the serve logs (search for \"pbx health probe failed\")."
+}
+
+// pbxReasonText turns a reason code into a sentence half.
+func pbxReasonText(reason string) string {
+	switch reason {
+	case pbxhealth.ReasonConnect:
+		return "the event socket did not accept the connection"
+	case pbxhealth.ReasonTimeout:
+		return "the event socket did not answer in time"
+	case pbxhealth.ReasonAuth:
+		return "the event socket refused the password"
+	case pbxhealth.ReasonRefused:
+		return "FreeSWITCH refused the command"
+	case pbxhealth.ReasonExec:
+		return "systemctl did not answer"
+	case pbxhealth.ReasonUnreadable:
+		return "the certificate file could not be read"
+	default:
+		return "FreeSWITCH answered in a shape the lens could not read"
+	}
+}
+
+// pbxCertificateText reads the certificate card as one sentence.
+func pbxCertificateText(card pbxhealth.Card) string {
+	switch {
+	case card.Reason == pbxhealth.ReasonUnreadable:
+		return "The certificate file could not be read; check the path serve was given."
+	case card.State == pbxhealth.StateUnavailable:
+		return "No certificate is configured."
+	case card.DaysRemaining == nil:
+		return "The expiry is unknown; the probe returned no date."
+	case card.State == pbxhealth.StateExpired:
+		return "Expired on " + pbxExpiryDate(card.NotAfter) +
+			" (" + pbxDaysText(-*card.DaysRemaining) + " past expiry)."
+	case card.State == pbxhealth.StateExpiring:
+		return "Expires soon, on " + pbxExpiryDate(card.NotAfter) +
+			" (" + pbxDaysText(*card.DaysRemaining) + " left)."
+	default:
+		return "Expires on " + pbxExpiryDate(card.NotAfter) +
+			" (" + pbxDaysText(*card.DaysRemaining) + " left)."
+	}
+}
+
+// pbxDaysText pluralises a day count.
+func pbxDaysText(days int) string {
+	if days == 1 {
+		return "1 day"
+	}
+
+	return strconv.Itoa(days) + " days"
+}
+
+// pbxExpiryDate shortens the report's RFC 3339 instant to its UTC date; an
+// unparseable instant is shown as it came.
+func pbxExpiryDate(notAfter string) string {
+	instant, err := time.Parse(time.RFC3339, notAfter)
+	if err != nil {
+		return notAfter
+	}
+
+	return instant.UTC().Format(time.DateOnly)
+}

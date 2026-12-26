@@ -288,6 +288,45 @@ exit-code mapping keyed on the carrier. Census: not re-run this pass; a grep
 (2026-12-11) confirms all 8 listed coordinates but finds two newer unlisted
 sites, so the table is stale and the 2026-11-19 receipts above stand.
 
+## PBX operator surfaces (2026-12-18)
+
+The surfaces the telephony stack's Python operator window served now live
+in the lens; every term here is code truth:
+
+- **Simulation (dry-run)**: one call walked through a directory of
+  generated FreeSWITCH dialplan XML without a PBX. Nothing is dialled
+  and nothing is changed (`internal/dialplan`, `(*Dialplan).Simulate`).
+- **Simulate input**: what an operator types on any surface (the
+  `simulate` verb, `/simulate`): the destination, an optional context,
+  time, channel variables and the first IVR digit. `(*Dialplan).Request`
+  validates it and infers what was left empty.
+- **Outcome**: where a dry-run ends: bridge, voicemail, fax, IVR, echo,
+  conference, park, hangup, unallocated or error, with the trace of the
+  steps taken (`dialplan.Outcome`, `dialplan.TraceEntry`).
+- **Report**: the operator's text of one outcome, identical on the verb
+  and the page (`dialplan.Report`).
+- **Health card**: one of four verdicts about the PBX: sofia profiles,
+  gateways, watched systemd units, TLS certificate (`pbxhealth.Card`;
+  JSON keys `sofia_profiles`, `gateways`, `units`, `certificate`).
+- **Card state**: a card's one-word verdict: `ok`, `degraded`,
+  `unavailable`, `empty` (gateways only), `expiring` or `expired`
+  (certificate only). `degraded` is an answer that found something
+  wrong; `unavailable` means the probe itself could not run.
+- **Probe failure reason**: the public half of a failed probe:
+  `connect`, `timeout`, `auth`, `refused`, `protocol`, `exec`,
+  `unreadable`. The page shows "probe failed (reason)" and the cause
+  stays in the serve log (`pbxhealth.ReasonConnect` and siblings).
+- **Monitor**: the health view's cache: one report reused for three
+  seconds, one probe in flight however many dashboard polls arrive
+  (`pbxhealth.Monitor`).
+- **Codes of these surfaces** (all Rejection family unless noted):
+  `lens.cli.missing_dest`, `lens.cli.bad_args`, `lens.cli.bad_context`
+  is gone (renamed `lens.dialplan.bad_context` on 2026-12-18),
+  `lens.dialplan.bad_time`, `lens.dialplan.bad_destination`,
+  `lens.dialplan.invalid`, `lens.dialplan.unsupported` (Corruption),
+  `lens.serve.esl_password_file`, and the Infrastructure code
+  `lens.web.pbx_health_unconfigured`.
+
 ## Bounded contexts
 
 | Term         | Telnyx context                                                                                                             | FreeSWITCH context                                                                                                                                             |

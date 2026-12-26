@@ -1,0 +1,16 @@
+<include>
+  <context name="public">
+    <extension name="public_did_demo">
+  <condition field="destination_number" expression="^\+?441632960961$"><action application="set" data="accountcode=1000"/>
+    <action application="transfer" data="2000 XML default"/>
+  </condition>
+</extension>
+
+    
+    <extension name="public_reject">
+      <condition field="destination_number" expression="^.*$">
+        <action application="hangup" data="unallocated_number"/>
+      </condition>
+    </extension>
+  </context>
+</include>

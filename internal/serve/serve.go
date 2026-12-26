@@ -19,12 +19,14 @@ import (
 	appkit "github.com/larsartmann/go-appkit"
 	"github.com/larsartmann/go-appkit/systemd"
 	"github.com/larsartmann/go-cqrs-lite/system/v4"
+	errorfamily "github.com/larsartmann/go-error-family"
 	"github.com/larsartmann/httputil"
 	"github.com/larsartmann/httputil/endpoints"
 	"github.com/larsartmann/pbx-lens/internal/cli"
 	"github.com/larsartmann/pbx-lens/internal/identity"
 	"github.com/larsartmann/pbx-lens/internal/ingest"
 	"github.com/larsartmann/pbx-lens/internal/ingest/telnyx"
+	"github.com/larsartmann/pbx-lens/internal/pbxhealth"
 	"github.com/larsartmann/pbx-lens/internal/search"
 	"github.com/larsartmann/pbx-lens/internal/web"
 )
@@ -76,6 +78,12 @@ type Flags struct {
 	WebhookLog         *string
 	TranscriptsDir     *string
 	WiredOps           *bool
+	DialplanDir        *string
+	ESLPasswordFile    *string
+	ESLHost            *string
+	ESLPort            *int
+	Units              *string
+	TLSCertFile        *string
 }
 
 // RegisterFlags declares every serve flag on fs and returns the
@@ -192,6 +200,36 @@ func RegisterFlags(fs *flag.FlagSet) *Flags {
 		false,
 		"dev probe fixture: serve a canned STALE poller snapshot on /ops and /api/ops instead of the live counters",
 	)
+	flags.DialplanDir = fs.String(
+		"dialplan-dir",
+		"",
+		"directory of generated FreeSWITCH dialplan XML for the /simulate page (empty = page off)",
+	)
+	flags.ESLPasswordFile = fs.String(
+		"esl-password-file",
+		"",
+		"FreeSWITCH event-socket password file enabling the PBX health cards (empty = health view off)",
+	)
+	flags.ESLHost = fs.String(
+		"esl-host",
+		pbxhealth.DefaultHost,
+		"FreeSWITCH event-socket host for the PBX health probe",
+	)
+	flags.ESLPort = fs.Int(
+		"esl-port",
+		pbxhealth.DefaultPort,
+		"FreeSWITCH event-socket port for the PBX health probe",
+	)
+	flags.Units = fs.String(
+		"units",
+		"",
+		"comma-separated systemd units the PBX health cards watch, e.g. freeswitch.service,nginx.service",
+	)
+	flags.TLSCertFile = fs.String(
+		"tls-cert-file",
+		"",
+		"TLS certificate (PEM, full chain) whose expiry the PBX health cards report (empty = card off)",
+	)
 
 	return flags
 }
@@ -300,9 +338,7 @@ func Run(flags *Flags, version string) error {
 
 	counters := cli.NewSourceCounters(*flags.PollEvery)
 
-	opsProvider, recordings, telnyxClient, err := wireServeSources(
-		counters, *flags.WiredOps, *flags.RecordingsDir, *flags.RecTimeout, *flags.KeyFile,
-	)
+	opsProvider, recordings, telnyxClient, pbxHealth, err := wireServeSources(counters, flags)
 	if err != nil {
 		return err
 	}
@@ -314,7 +350,9 @@ func Run(flags *Flags, version string) error {
 			Recordings: recordings, Search: index, Log: slogLog,
 			Ops: opsProvider, Cache: cacheStats,
 			RetentionMaxAge: *flags.MaxAge, AuthEnabled: identity != nil,
-			Identity: identity,
+			Identity:    identity,
+			PBXHealth:   pbxHealth,
+			DialplanDir: *flags.DialplanDir,
 		},
 		routes,
 	)
@@ -347,6 +385,56 @@ func Run(flags *Flags, version string) error {
 	return nil
 }
 
+// pbxHealthFromFlags wires the PBX health view. Without an event-socket
+// password file it returns an unconfigured monitor (the view stays off and
+// every route says so); a file that was named but cannot be read, or reads
+// empty, fails the boot, so a mistyped path never starts a dashboard that
+// silently shows no health. The monitor logs failed probes through slog.
+func pbxHealthFromFlags(passwordFile, host string, port int, units, certFile string) (*pbxhealth.Monitor, error) {
+	if passwordFile == "" {
+		return pbxhealth.NewMonitor(pbxhealth.Config{}), nil
+	}
+
+	raw, err := os.ReadFile(passwordFile)
+	if err != nil {
+		return nil, errorfamily.NewRejection(
+			"lens.serve.esl_password_file",
+			"the event-socket password file could not be read; check the path of -esl-password-file",
+		).WithContext("path", passwordFile).WithCause(err)
+	}
+
+	password := strings.TrimSpace(string(raw))
+	if password == "" {
+		return nil, errorfamily.NewRejection(
+			"lens.serve.esl_password_file",
+			"the event-socket password file is empty; write the FreeSWITCH event-socket password into it",
+		).WithContext("path", passwordFile)
+	}
+
+	return pbxhealth.NewMonitor(pbxhealth.Config{
+		Host:     host,
+		Port:     port,
+		Password: password,
+		Units:    parseUnitList(units),
+		CertFile: certFile,
+		Logger:   nil,
+	}), nil
+}
+
+// parseUnitList turns the comma-separated -units value into the watched
+// list, trimming whitespace and dropping empties in the given order.
+func parseUnitList(value string) []string {
+	units := make([]string, 0)
+
+	for part := range strings.SplitSeq(value, ",") {
+		if trimmed := strings.TrimSpace(part); trimmed != "" {
+			units = append(units, trimmed)
+		}
+	}
+
+	return units
+}
+
 // oidcConfigFromFlags folds the five -auth-oidc-* flags into the identity
 // lane's provider config: empty issuer = passkey-only (nil), and the
 // comma-separated group allowlist is trimmed with blanks dropped.
@@ -373,40 +461,48 @@ func oidcConfigFromFlags(
 	return cfg
 }
 
-// wireServeSources resolves the poller-adjacent wiring: the ops snapshot
-// provider (the -wired-ops probe fixture swaps in a canned STALE verdict so
-// the browser probes can assert the stale alert renders without waiting on
-// real poll cadences — dev-only, a production serve would cry wolf
-// forever), the recording proxy options, and the Telnyx client when a key
-// file is configured.
+// wireServeSources resolves the wiring behind the serve flags: the ops
+// snapshot provider (the -wired-ops probe fixture swaps in a canned STALE
+// verdict so the browser probes can assert the stale alert renders without
+// waiting on real poll cadences — dev-only, a production serve would cry
+// wolf forever), the recording proxy options, the Telnyx client when a key
+// file is configured, and the PBX health monitor (unconfigured without an
+// event-socket password file).
 func wireServeSources(
 	counters *cli.SourceCounters,
-	wiredOps bool,
-	recordingsDir string,
-	recTimeout time.Duration,
-	keyFile string,
-) (func() any, web.RecordingOptions, *telnyx.Client, error) {
+	flags *Flags,
+) (func() any, web.RecordingOptions, *telnyx.Client, *pbxhealth.Monitor, error) {
 	// Typed snapshot inside; the any boundary stays at web Options.
 	opsProvider := func() any { return counters.Snapshot() }
-	if wiredOps {
+	if *flags.WiredOps {
 		opsProvider = cannedStaleOps
 	}
 
-	recordings := web.RecordingOptions{RecordingsDir: recordingsDir, UpstreamTimeout: recTimeout}
+	recordings := web.RecordingOptions{
+		RecordingsDir:   *flags.RecordingsDir,
+		UpstreamTimeout: *flags.RecTimeout,
+	}
 
 	var telnyxClient *telnyx.Client
 
-	if keyFile != "" {
-		key, err := cli.ResolveKey(keyFile)
+	if *flags.KeyFile != "" {
+		key, err := cli.ResolveKey(*flags.KeyFile)
 		if err != nil {
-			return nil, web.RecordingOptions{}, nil, err
+			return nil, web.RecordingOptions{}, nil, nil, err
 		}
 
 		telnyxClient = telnyx.NewClient(key, "")
 		recordings.Telnyx = telnyxClient
 	}
 
-	return opsProvider, recordings, telnyxClient, nil
+	pbxHealth, err := pbxHealthFromFlags(
+		*flags.ESLPasswordFile, *flags.ESLHost, *flags.ESLPort, *flags.Units, *flags.TLSCertFile,
+	)
+	if err != nil {
+		return nil, web.RecordingOptions{}, nil, nil, err
+	}
+
+	return opsProvider, recordings, telnyxClient, pbxHealth, nil
 }
 
 // cannedStaleOps is the -wired-ops fixture payload: the typed shape

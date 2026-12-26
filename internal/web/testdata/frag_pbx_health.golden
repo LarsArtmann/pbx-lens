@@ -1,0 +1,37 @@
+<div hx-get="/frag/pbx-health" hx-trigger="every 15s" hx-swap="outerHTML" aria-live="polite" aria-busy="true" data-tc-polled-busy class=""><dl class="gap-x-6 gap-y-3 grid grid-cols-[auto_1fr] text-sm"><dt class="dark:text-gray-400 font-medium text-gray-500 whitespace-nowrap">PBX health</dt><dd class="break-words dark:text-white m-0 text-gray-900"><span class="bg-amber-100 dark:bg-amber-900/30 dark:text-amber-300 font-medium inline-flex items-center px-2.5 py-0.5 rounded-full text-amber-800 text-xs">degraded</span></dd></dl><div class="flex flex-col space-y-6"><div class="bg-white border border-gray-200 dark:bg-gray-800 dark:border-gray-700 lens-ops-card overflow-hidden print:bg-transparent print:border-0 print:shadow-none shadow-xs"><div class="border-b border-gray-200 dark:border-gray-700 flex items-center justify-between px-4 py-4 sm:px-6"><div><h2 class="break-after-avoid dark:text-white font-semibold leading-6 text-base text-gray-900">Sofia profiles</h2></div></div><div class="px-4 py-5 sm:p-6"><span class="bg-green-100 dark:bg-green-900/30 dark:text-green-300 font-medium inline-flex items-center px-2.5 py-0.5 rounded-full text-green-800 text-xs">ok</span><dl class="gap-x-6 gap-y-3 grid grid-cols-[auto_1fr] text-sm"><dt class="dark:text-gray-400 font-medium text-gray-500 whitespace-nowrap">internal</dt><dd class="break-words dark:text-white m-0 text-gray-900">RUNNING</dd></dl></div></div><div class="bg-white border border-gray-200 dark:bg-gray-800 dark:border-gray-700 lens-ops-card overflow-hidden print:bg-transparent print:border-0 print:shadow-none shadow-xs"><div class="border-b border-gray-200 dark:border-gray-700 flex items-center justify-between px-4 py-4 sm:px-6"><div><h2 class="break-after-avoid dark:text-white font-semibold leading-6 text-base text-gray-900">Gateways</h2></div></div><div class="px-4 py-5 sm:p-6"><span class="bg-amber-100 dark:bg-amber-900/30 dark:text-amber-300 font-medium inline-flex items-center px-2.5 py-0.5 rounded-full text-amber-800 text-xs">degraded</span><dl class="gap-x-6 gap-y-3 grid grid-cols-[auto_1fr] text-sm"><dt class="dark:text-gray-400 font-medium text-gray-500 whitespace-nowrap">demo-gw</dt><dd class="break-words dark:text-white m-0 text-gray-900">FAIL_WAIT</dd></dl></div></div><div class="bg-white border border-gray-200 dark:bg-gray-800 dark:border-gray-700 lens-ops-card overflow-hidden print:bg-transparent print:border-0 print:shadow-none shadow-xs"><div class="border-b border-gray-200 dark:border-gray-700 flex items-center justify-between px-4 py-4 sm:px-6"><div><h2 class="break-after-avoid dark:text-white font-semibold leading-6 text-base text-gray-900">Units</h2></div></div><div class="px-4 py-5 sm:p-6"><span class="bg-gray-100 dark:bg-gray-800 dark:text-gray-300 font-medium inline-flex items-center px-2.5 py-0.5 rounded-full text-gray-800 text-xs">unavailable</span><p class="dark:text-gray-400 text-gray-500 text-sm">Probe failed (connect): the event socket did not accept the connection. The cause is in the serve logs (search for &#34;pbx health probe failed&#34;).</p></div></div><div class="bg-white border border-gray-200 dark:bg-gray-800 dark:border-gray-700 lens-ops-card overflow-hidden print:bg-transparent print:border-0 print:shadow-none shadow-xs"><div class="border-b border-gray-200 dark:border-gray-700 flex items-center justify-between px-4 py-4 sm:px-6"><div><h2 class="break-after-avoid dark:text-white font-semibold leading-6 text-base text-gray-900">Certificate</h2></div></div><div class="px-4 py-5 sm:p-6"><span class="bg-red-100 dark:bg-red-900/30 dark:text-red-300 font-medium inline-flex items-center px-2.5 py-0.5 rounded-full text-red-800 text-xs">expired</span><p class="dark:text-gray-400 text-gray-500 text-sm">Expired on DATE (3 days past expiry).</p></div></div></div><div class="flex justify-end mt-3"><time class="dark:text-gray-500 tabular-nums text-gray-400 text-xs" datetime="SCRUBBED">Updated HH:MM:SS</time></div></div><script>
+		(function() {
+			'use strict';
+			if (window.tcPolledBusyAttached) return;
+			window.tcPolledBusyAttached = true;
+			function clearBusy(el) {
+				if (el && el.hasAttribute && el.hasAttribute('data-tc-polled-busy')) {
+					el.removeAttribute('aria-busy');
+					el.removeAttribute('data-tc-polled-busy');
+				}
+			}
+			function fireEager(el) {
+				if (!window.htmx || !el.isConnected) return;
+				var url = el.getAttribute('hx-get');
+				if (!url) return;
+				htmx.ajax('GET', url, {
+					target: el,
+					swap: el.getAttribute('hx-swap') || 'outerHTML'
+				});
+			}
+			function fireAllEager() {
+				var regions = document.querySelectorAll('[data-tc-polled-busy]');
+				for (var i = 0; i < regions.length; i++) fireEager(regions[i]);
+			}
+			if (document.readyState === 'loading') {
+				document.addEventListener('DOMContentLoaded', fireAllEager);
+			} else {
+				fireAllEager();
+			}
+			document.addEventListener('htmx:afterSwap', function(evt) {
+				clearBusy(evt.detail && evt.detail.elt);
+			});
+			document.addEventListener('htmx:afterRequest', function(evt) {
+				clearBusy((evt.detail && evt.detail.elt) || evt.target);
+			});
+		})();
+	</script>

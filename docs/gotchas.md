@@ -756,3 +756,32 @@ function has existed, so a coverage drop of any size could not fail CI.
 - The per-package `coverage:` lines in the `-v` test log were always
   right; only the total was wrong. Audit a gate's PARSER, not only its
   threshold, whenever a metric sits exactly at 100.
+
+## Five traps behind the PBX health probe and the simulate page (paid for, 2026-12-18)
+
+1. **`systemctl is-active` exits non-zero for an answer.** A failed unit
+   prints `failed` and exits 3; treating any `Output()` error as a failed
+   probe turns the one card the operator most needs into "probe failed".
+   Only a missed deadline and an error that is not an `*exec.ExitError`
+   fail the probe; the exit code is data. Pinned by
+   `TestProbeReadsUnitStates` with a fake `systemctl` on PATH.
+2. **A TCP socket is no synchronisation edge.** The capture peer appended
+   to its refused-command list in the handler goroutine while the test
+   goroutine read it back; `-race` flagged the peer's own test although
+   the EOF ordering made it "obviously safe". State shared between a
+   peer's goroutine and the test needs a mutex. Run `-race` on every
+   package that owns a socket peer.
+3. **A polled region replaces itself.** `htmx.PolledRegion` swaps
+   `outerHTML`, so the fragment route must return the whole region again,
+   never a bare card list, or the second poll finds nothing to replace.
+   `Eager` fires the first fetch without an `hx-trigger="load"` token; a
+   hand-written `load` token on an outerHTML region refetches forever.
+4. **Page text arrives HTML-escaped.** `display.CodeBlock` escapes what it
+   shows, so a page test asserts `=&gt; echo test` and `&#34;type&#34;:`
+   (templ writes `&#34;`, not `&quot;`). The CLI tests keep the raw text:
+   both surfaces share `dialplan.Report`, only the escaping differs.
+5. **The golden scrubber eats prose.** `goldenVolatile` rewrites
+   `\d+ days? ago` and bare dates; a certificate sentence such as
+   "3 days ago" came out of the golden as `DATE (RELATIVE_TIME)`, hiding
+   the very number the card exists to show. Phrase page text outside the
+   volatile shapes ("3 days past expiry") or the golden pins nothing.

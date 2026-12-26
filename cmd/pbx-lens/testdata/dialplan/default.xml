@@ -1,0 +1,193 @@
+<include>
+  <context name="default">
+    <extension name="loop_guard">
+      <condition field="${sip_looped_call}" expression="^true$">
+        <action application="hangup"/>
+      </condition>
+    </extension>
+
+    <extension name="echo_test">
+      <condition field="destination_number" expression="^(9196)$">
+        <action application="answer"/>
+        <action application="echo"/>
+      </condition>
+    </extension>
+
+    <extension name="voicemail_check">
+      <condition field="destination_number" expression="^\*98$">
+        <action application="answer"/>
+        <action application="voicemail" data="check default $${domain}"/>
+      </condition>
+    </extension>
+
+    
+
+    <extension name="ring_group_2000">
+  <condition field="destination_number" expression="^2000$">
+    <condition wday="2,3,4,5,6" hour="9-17" break="on-true">
+<action application="set" data="ringback=$${us-ring}"/>
+<action application="set" data="hangup_after_bridge=true"/>
+<action application="set" data="continue_on_fail=true"/>
+<action application="set" data="originate_timeout=25"/>
+<action application="set" data="RECORD_STEREO=true"/>
+<action application="set" data="media_bug_answer_req=true"/>
+<action application="record_session" data="/var/lib/freeswitch/recordings/${uuid}_2000.wav"/>
+
+<action application="bridge" data="user/1000,user/1001"/>
+<action application="answer"/>
+<action application="sleep" data="1000"/>
+<action application="voicemail" data="default $${domain} 1000"/>
+
+    </condition>
+    <condition break="never">
+      <action application="transfer" data="9196 XML default"/>
+    </condition>
+  </condition>
+</extension>
+<extension name="ring_group_norecord_2000">
+  <condition field="destination_number" expression="^\*972000$">
+<action application="set" data="ringback=$${us-ring}"/>
+<action application="set" data="hangup_after_bridge=true"/>
+<action application="set" data="continue_on_fail=true"/>
+<action application="set" data="originate_timeout=25"/>
+
+<action application="bridge" data="user/1000,user/1001"/>
+<action application="answer"/>
+<action application="sleep" data="1000"/>
+<action application="voicemail" data="default $${domain} 1000"/>
+
+  </condition>
+</extension>
+
+
+    <extension name="extension_1000">
+  <condition field="destination_number" expression="^1000$">
+  
+<action application="set" data="hangup_after_bridge=true"/>
+<action application="set" data="continue_on_fail=true"/>
+<action application="set" data="originate_timeout=30"/>
+<action application="set" data="RECORD_STEREO=true"/>
+<action application="set" data="media_bug_answer_req=true"/>
+<action application="record_session" data="/var/lib/freeswitch/recordings/${uuid}_1000.wav"/>
+
+<action application="bridge" data="user/1000"/>
+<action application="answer"/>
+<action application="sleep" data="1000"/>
+<action application="voicemail" data="default $${domain} 1000"/>
+
+  </condition>
+</extension>
+<extension name="extension_norecord_1000">
+  <condition field="destination_number" expression="^\*971000$">
+  
+<action application="set" data="hangup_after_bridge=true"/>
+<action application="set" data="continue_on_fail=true"/>
+<action application="set" data="originate_timeout=30"/>
+
+<action application="bridge" data="user/1000"/>
+<action application="answer"/>
+<action application="sleep" data="1000"/>
+<action application="voicemail" data="default $${domain} 1000"/>
+
+  </condition>
+</extension>
+<extension name="extension_1001">
+  <condition field="destination_number" expression="^1001$">
+  
+<action application="set" data="hangup_after_bridge=true"/>
+<action application="set" data="continue_on_fail=true"/>
+<action application="set" data="originate_timeout=30"/>
+<action application="set" data="RECORD_STEREO=true"/>
+<action application="set" data="media_bug_answer_req=true"/>
+<action application="record_session" data="/var/lib/freeswitch/recordings/${uuid}_1001.wav"/>
+
+<action application="bridge" data="user/1001"/>
+<action application="answer"/>
+<action application="sleep" data="1000"/>
+<action application="voicemail" data="default $${domain} 1001"/>
+
+  </condition>
+</extension>
+<extension name="extension_norecord_1001">
+  <condition field="destination_number" expression="^\*971001$">
+  
+<action application="set" data="hangup_after_bridge=true"/>
+<action application="set" data="continue_on_fail=true"/>
+<action application="set" data="originate_timeout=30"/>
+
+<action application="bridge" data="user/1001"/>
+<action application="answer"/>
+<action application="sleep" data="1000"/>
+<action application="voicemail" data="default $${domain} 1001"/>
+
+  </condition>
+</extension>
+
+
+    <extension name="ivr_main">
+  <condition field="destination_number" expression="^4000$">
+    <action application="answer"/>
+    <action application="sleep" data="500"/>
+    <action application="set" data="hangup_after_bridge=true"/>
+    <action application="set" data="continue_on_fail=true"/>
+    <action application="set" data="RECORD_STEREO=true"/>
+<action application="set" data="media_bug_answer_req=true"/>
+<action application="record_session" data="/var/lib/freeswitch/recordings/${uuid}_4000.wav"/>
+
+    <action application="ivr" data="main"/>
+    <action application="transfer" data="9196 XML default"/>
+  </condition>
+</extension>
+
+
+    <extension name="conference_room">
+  <condition field="destination_number" expression="^3000$">
+    <action application="answer"/>
+    
+    <action application="conference" data="room@default+1234"/>
+  </condition>
+</extension>
+
+
+            <extension name="pstn_defaults" continue="true">
+          <condition field="destination_number" expression="^\+?([1-9]\d{7,14})$">
+            <action application="set" data="effective_caller_id_number=${outbound_caller_id_number}"/>
+            <action application="set" data="effective_caller_id_name=${outbound_caller_id_name}"/>
+          </condition>
+        </extension>
+<extension name="caller_id_route_4" continue="true">
+  <condition field="destination_number" expression="^\+?4">
+    <action application="set" data="effective_caller_id_number=441632960000"/>
+  </condition>
+</extension>
+<extension name="caller_id_route_49" continue="true">
+  <condition field="destination_number" expression="^\+?49">
+    <action application="set" data="effective_caller_id_number=496920085788"/>
+  </condition>
+</extension>
+        <extension name="pstn_international">
+          <condition field="${toll_allow}" expression="international"/>
+          <condition field="destination_number" expression="^\+?([1-9]\d{7,14})$">
+            <action application="set" data="RECORD_STEREO=true"/>
+<action application="set" data="media_bug_answer_req=true"/>
+<action application="record_session" data="/var/lib/freeswitch/recordings/${uuid}_pstn.wav"/>
+
+            <action application="bridge" data="sofia/gateway/demo/+$1"/>
+          </condition>
+        </extension>
+        <extension name="pstn_denied">
+          <condition field="destination_number" expression="^\+?\d{8,15}$">
+            <action application="hangup" data="call_rejected"/>
+          </condition>
+        </extension>
+
+
+    
+
+    <extension name="catch_all">
+      <condition field="destination_number" expression="^.*$">
+        <action application="hangup" data="unallocated_number"/>
+      </condition>
+    </extension>
+  </context>
+</include>
